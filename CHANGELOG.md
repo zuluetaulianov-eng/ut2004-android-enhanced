@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.5.2-enhanced (versionCode 10502)
+* **Gestor de Mods mejorado (`ModManager`):**
+  * Soporte para archivos `.ini` propios de mods en `System/` (manteniendo protegidos los `.ini` base).
+  * Detección automática de `.zip` de **Conversiones Totales (`UT2004Mod.ini`)** para extraerlos aislados en `UT2004/<NombreMod>/`.
+  * Detección de **Voice Packs** en `Speech/` (`.uax`).
+* **Enlace directo oficial a OldUnreal** en la tarjeta de *Almacenamiento* del launcher para usuarios nuevos que necesiten conseguir su copia autorizada de PC.
+
 ## v1.5.1-enhanced (versionCode 10501)
 * **Selector de Estilo de Movimiento (3 modos) en `CONTROLES`:**
   * **Joystick Táctil Fijo (clásico móvil):** visible en pantalla, radio cómodo (`48 dp`), centro fijo y **movible desde el Editor HUD**.

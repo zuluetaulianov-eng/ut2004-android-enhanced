@@ -139,13 +139,14 @@ final class ModManager {
         return GameActivity.hasGameTree(internal) ? internal : null;
     }
 
-    private static String targetSubdirForExt(String ext) {
+    private static String targetSubdirForExt(String ext, String normalizedEntryPath) {
         switch (ext) {
             case "ut2": return "Maps";
             case "u":
             case "ucl":
             case "upl":
             case "int":
+            case "ini":
             case "det":
             case "est":
             case "frt":
@@ -154,7 +155,10 @@ final class ModManager {
             case "utx": return "Textures";
             case "usx": return "StaticMeshes";
             case "ukx": return "Animations";
-            case "uax": return "Sounds";
+            case "uax": {
+                String lowerPath = "/" + normalizedEntryPath.toLowerCase(Locale.US);
+                return lowerPath.contains("/speech/") ? "Speech" : "Sounds";
+            }
             case "ogg":
             case "umx":
                 return "Music";
@@ -164,12 +168,126 @@ final class ModManager {
         }
     }
 
+    /**
+     * Quick pre-scan to see if a .zip contains UT2004Mod.ini (a Total Conversion mod).
+     * Returns the directory prefix before UT2004Mod.ini ("" if at zip root), or null if not a TC.
+     */
+    private static String findTotalConversionPrefix(Context ctx, Uri zipUri) {
+        try (InputStream rawIn = ctx.getContentResolver().openInputStream(zipUri)) {
+            if (rawIn == null) return null;
+            try (ZipInputStream zin = new ZipInputStream(rawIn)) {
+                ZipEntry entry;
+                while ((entry = zin.getNextEntry()) != null) {
+                    if (!entry.isDirectory()) {
+                        String norm = entry.getName().replace('\\', '/');
+                        String base = new File(norm).getName();
+                        if ("ut2004mod.ini".equalsIgnoreCase(base)) {
+                            int slash = norm.lastIndexOf('/');
+                            return slash >= 0 ? norm.substring(0, slash + 1) : "";
+                        }
+                    }
+                    zin.closeEntry();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private static InstallResult installTotalConversionZip(Context ctx, File dataRoot, Uri zipUri, String cleanName, String prefix) {
+        String folderName = prefix.isEmpty() ? cleanName : new File(prefix.substring(0, prefix.length() - 1)).getName();
+        folderName = folderName.replaceAll("[^A-Za-z0-9_\\-]", "");
+        if (folderName.isEmpty()) folderName = "Mod_" + System.currentTimeMillis();
+        File modRoot = new File(dataRoot, folderName);
+
+        int installed = 0;
+        int skipped = 0;
+        long totalBytes = 0;
+        try (InputStream rawIn = ctx.getContentResolver().openInputStream(zipUri)) {
+            if (rawIn == null) {
+                return new InstallResult(folderName, 0, 0, 0, "Cannot open .zip stream");
+            }
+            String canonicalModRoot = modRoot.getCanonicalPath();
+            try (ZipInputStream zin = new ZipInputStream(rawIn)) {
+                ZipEntry entry;
+                byte[] buf = new byte[65536];
+                while ((entry = zin.getNextEntry()) != null) {
+                    if (entry.isDirectory()) {
+                        zin.closeEntry();
+                        continue;
+                    }
+                    String norm = entry.getName().replace('\\', '/');
+                    if (!prefix.isEmpty()) {
+                        if (!norm.startsWith(prefix)) {
+                            zin.closeEntry();
+                            continue;
+                        }
+                        norm = norm.substring(prefix.length());
+                    }
+                    if (norm.isEmpty() || norm.contains("..")) {
+                        skipped++;
+                        zin.closeEntry();
+                        continue;
+                    }
+                    String baseName = new File(norm).getName();
+                    String lower = baseName.toLowerCase(Locale.US);
+                    int dot = lower.lastIndexOf('.');
+                    String ext = dot > 0 ? lower.substring(dot + 1) : "";
+                    if (BLOCKED_EXTS.contains(ext)) {
+                        skipped++;
+                        zin.closeEntry();
+                        continue;
+                    }
+                    File outFile = new File(modRoot, norm);
+                    if (!outFile.getCanonicalPath().startsWith(canonicalModRoot)) {
+                        skipped++;
+                        zin.closeEntry();
+                        continue;
+                    }
+                    File parent = outFile.getParentFile();
+                    if (parent != null && !parent.exists()) parent.mkdirs();
+                    File part = new File(outFile.getAbsolutePath() + ".part");
+                    long written = 0;
+                    try (FileOutputStream fos = new FileOutputStream(part)) {
+                        int n;
+                        while ((n = zin.read(buf)) > 0) {
+                            fos.write(buf, 0, n);
+                            written += n;
+                        }
+                    } catch (IOException e) {
+                        part.delete();
+                        throw e;
+                    }
+                    if (outFile.exists()) outFile.delete();
+                    if (!part.renameTo(outFile)) {
+                        part.delete();
+                        throw new IOException("Cannot finalize " + norm);
+                    }
+                    installed++;
+                    totalBytes += written;
+                    zin.closeEntry();
+                }
+            }
+        } catch (Exception e) {
+            return new InstallResult(folderName, installed, skipped, totalBytes,
+                    e.getMessage() == null ? e.toString() : e.getMessage());
+        }
+        return new InstallResult(folderName + " (-mod)", installed, skipped, totalBytes, null);
+    }
+
     static InstallResult installZipAddon(Context ctx, File dataRoot, Uri zipUri, String displayName) {
         String cleanName = displayName != null ? displayName.replaceAll("(?i)\\.zip$", "").trim() : "Addon";
         if (cleanName.isEmpty()) cleanName = "Addon";
         if (dataRoot == null || !dataRoot.canWrite()) {
             return new InstallResult(cleanName, 0, 0, 0, ctx.getString(R.string.mods_no_write));
         }
+
+        // If the zip is a Total Conversion (contains UT2004Mod.ini), isolate it into UT2004/<ModName>/
+        String tcPrefix = findTotalConversionPrefix(ctx, zipUri);
+        if (tcPrefix != null) {
+            return installTotalConversionZip(ctx, dataRoot, zipUri, cleanName, tcPrefix);
+        }
+
         List<String> installedPaths = new ArrayList<>();
         int skipped = 0;
         long totalBytes = 0;
@@ -186,7 +304,8 @@ final class ModManager {
                         zin.closeEntry();
                         continue;
                     }
-                    String baseName = new File(entry.getName().replace('\\', '/')).getName();
+                    String norm = entry.getName().replace('\\', '/');
+                    String baseName = new File(norm).getName();
                     if (baseName.isEmpty() || baseName.startsWith(".") || baseName.contains("..")) {
                         zin.closeEntry();
                         continue;
@@ -201,7 +320,7 @@ final class ModManager {
                         zin.closeEntry();
                         continue;
                     }
-                    String subdir = targetSubdirForExt(ext);
+                    String subdir = targetSubdirForExt(ext, norm);
                     if (subdir == null) {
                         zin.closeEntry();
                         continue;

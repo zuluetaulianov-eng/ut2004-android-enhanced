@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
         hero.addView(accentLine, lineLp);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.5.1");
+        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.5.2");
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(Gravity.CENTER);
@@ -336,6 +336,18 @@ public class MainActivity extends Activity {
 
         exportButton = mkButton(storageCard, getString(R.string.btn_export_settings));
         exportButton.setOnClickListener(v -> doExportSettings());
+
+        Button oldUnrealBtn = mkButton(storageCard, getString(R.string.btn_get_game_oldunreal));
+        oldUnrealBtn.setOnClickListener(v -> {
+            cancelCountdown(true);
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://www.oldunreal.com/downloads/ut2004/full-game-installers/")));
+            } catch (Exception e) {
+                Log.w(TAG, "cannot open OldUnreal URL", e);
+            }
+        });
+        label(storageCard, getString(R.string.desc_oldunreal), 11, COLOR_MUTED, 2);
 
         label(storageCard, getString(R.string.storage_hint), 11, COLOR_MUTED, 8);
 

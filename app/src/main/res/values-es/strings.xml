@@ -94,6 +94,8 @@
     <string name="btn_copy_internal">Copiar a memoria interna</string>
     <string name="btn_clear_internal">Borrar copia interna</string>
     <string name="btn_export_settings">Exportar ajustes y partidas a la carpeta</string>
+    <string name="btn_get_game_oldunreal">Conseguir el juego oficial (OldUnreal)</string>
+    <string name="desc_oldunreal">Epic Games autorizó a OldUnreal a distribuir gratis el instalador oficial de UT2004. Ejecútalo en una PC y copia la carpeta UT2004 a tu teléfono.</string>
 
     <string name="section_graphics">Gráficos y Rendimiento</string>
     <string name="label_res_scale">Escala de resolución 3D</string>

@@ -94,6 +94,8 @@
     <string name="btn_copy_internal">Copy to internal storage</string>
     <string name="btn_clear_internal">Clear internal storage</string>
     <string name="btn_export_settings">Export settings &amp; saves to folder</string>
+    <string name="btn_get_game_oldunreal">Get official game files (OldUnreal)</string>
+    <string name="desc_oldunreal">Epic Games authorized OldUnreal to distribute the free UT2004 installer. Run it on a PC and copy the UT2004 folder to your phone.</string>
 
     <string name="section_graphics">Graphics &amp; Performance</string>
     <string name="label_res_scale">Render resolution scale</string>
