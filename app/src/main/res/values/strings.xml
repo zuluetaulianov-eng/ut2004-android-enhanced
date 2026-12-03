@@ -37,6 +37,8 @@
     <string name="mods_section_mutators">Mutators (Active on Launch)</string>
     <string name="mods_mutators_hint">Checked mutators are enabled automatically when you start a match. Uncheck all for Safe Mode.</string>
     <string name="mods_btn_clear_mutators">Disable all mutators (Safe Mode)</string>
+    <string name="mods_btn_play_mutators">Quick match with selected mutators</string>
+    <string name="mods_no_write">Cannot write to the UT2004 folder. Grant all-files access or copy the game to internal storage.</string>
     <string name="mods_no_mutators">No .ucl mutators found in System/.</string>
 
     <string name="mods_section_maintenance">Integrity &amp; Cleanup</string>

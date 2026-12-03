@@ -120,6 +120,15 @@ public class ModsActivity extends Activity {
         // Card 4: Mutators (.ucl)
         LinearLayout mutCard = addCard(root, R.string.mods_section_mutators);
         label(mutCard, getString(R.string.mods_mutators_hint), 11, COLOR_MUTED, 0);
+        Button playMutBtn = mkButton(mutCard, getString(R.string.mods_btn_play_mutators), true);
+        playMutBtn.setOnClickListener(v -> {
+            String map = prefs().getString("mpHostMap", "DM-Rankin");
+            String mode = prefs().getString("mpHostMode", "XGame.xDeathMatch");
+            int bots = prefs().getInt("mpHostBots", 4);
+            String url = map + "?Game=" + mode + "?NumBots=" + bots;
+            Intent intent = MainActivity.buildGameIntent(this, prefs(), url);
+            if (intent != null) startActivity(intent);
+        });
         Button clearMutBtn = mkButton(mutCard, getString(R.string.mods_btn_clear_mutators), false);
         clearMutBtn.setOnClickListener(v -> {
             prefs().edit().putStringSet(PREF_MUTATORS, new HashSet<>()).apply();

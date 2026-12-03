@@ -37,6 +37,8 @@
     <string name="mods_section_mutators">Mutators (Activos al Iniciar)</string>
     <string name="mods_mutators_hint">Los mutators marcados se activan al iniciar partida. Desmarca todos para Modo Seguro.</string>
     <string name="mods_btn_clear_mutators">Desactivar todos (Modo Seguro)</string>
+    <string name="mods_btn_play_mutators">Partida rápida con mutators elegidos</string>
+    <string name="mods_no_write">No hay permiso de escritura en la carpeta UT2004. Otorga acceso a todos los archivos o copia el juego a memoria interna.</string>
     <string name="mods_no_mutators">No se encontraron mutators (.ucl) en System/.</string>
 
     <string name="mods_section_maintenance">Integridad y Limpieza</string>

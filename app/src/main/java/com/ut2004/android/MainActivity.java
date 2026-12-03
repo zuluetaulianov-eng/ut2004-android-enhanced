@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
         hero.addView(accentLine, lineLp);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.4.0");
+        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.4.1");
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(Gravity.CENTER);

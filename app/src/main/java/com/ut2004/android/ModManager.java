@@ -167,6 +167,9 @@ final class ModManager {
     static InstallResult installZipAddon(Context ctx, File dataRoot, Uri zipUri, String displayName) {
         String cleanName = displayName != null ? displayName.replaceAll("(?i)\\.zip$", "").trim() : "Addon";
         if (cleanName.isEmpty()) cleanName = "Addon";
+        if (dataRoot == null || !dataRoot.canWrite()) {
+            return new InstallResult(cleanName, 0, 0, 0, ctx.getString(R.string.mods_no_write));
+        }
         List<String> installedPaths = new ArrayList<>();
         int skipped = 0;
         long totalBytes = 0;
@@ -453,6 +456,14 @@ final class ModManager {
         return false;
     }
 
+    private static boolean packageExists(File dataRoot, String pkg) {
+        return new File(new File(dataRoot, "System"), pkg + ".u").isFile()
+                || new File(new File(dataRoot, "Textures"), pkg + ".utx").isFile()
+                || new File(new File(dataRoot, "Animations"), pkg + ".ukx").isFile()
+                || new File(new File(dataRoot, "StaticMeshes"), pkg + ".usx").isFile()
+                || new File(new File(dataRoot, "Sounds"), pkg + ".uax").isFile();
+    }
+
     private static int countOrphanServerPackages(File dataRoot) {
         File sysDir = new File(dataRoot, "System");
         File utIni = new File(sysDir, "UT2004.ini");
@@ -464,7 +475,7 @@ final class ModManager {
                 String t = line.trim();
                 if (t.startsWith("ServerPackages=")) {
                     String pkg = t.substring("ServerPackages=".length()).trim();
-                    if (!pkg.isEmpty() && !new File(sysDir, pkg + ".u").isFile()) {
+                    if (!pkg.isEmpty() && !packageExists(dataRoot, pkg)) {
                         orphans++;
                     }
                 }
