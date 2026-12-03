@@ -40,6 +40,7 @@ public class GameActivity extends SDLActivity {
     private static final int BTN_MENU = 5;
 
     static final String EXTRA_ARGS = "com.ut2004.android.ARGS";
+    static final String EXTRA_RES_SCALE = "com.ut2004.android.RES_SCALE";
     static final String EXTRA_MOVE_DEAD_ZONE_DP = "com.ut2004.android.MOVE_DEAD_ZONE_DP";
     static final String EXTRA_MOVE_FULL_TILT_DP = "com.ut2004.android.MOVE_FULL_TILT_DP";
     static final String EXTRA_STORAGE_MODE = "com.ut2004.android.STORAGE_MODE";
@@ -97,6 +98,8 @@ public class GameActivity extends SDLActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        float resScale = getIntent() != null ? getIntent().getFloatExtra(EXTRA_RES_SCALE, 1.0f) : 1.0f;
+        org.libsdl.app.SDLSurface.sResolutionScale = Math.max(0.50f, Math.min(1.0f, resScale));
         File dataRoot = resolveDataRoot();
         Storage.installSystemFiles(this, dataRoot);
         File homeDir = new File(getFilesDir(), "home");
@@ -1134,13 +1137,27 @@ public class GameActivity extends SDLActivity {
             }
         }
 
+        private float toSurfaceX(float viewX) {
+            float vw = getWidth();
+            float sw = org.libsdl.app.SDLSurface.sSurfaceWidth;
+            return (vw > 0f && sw > 0f) ? (viewX * sw / vw) : viewX;
+        }
+
+        private float toSurfaceY(float viewY) {
+            float vh = getHeight();
+            float sh = org.libsdl.app.SDLSurface.sSurfaceHeight;
+            return (vh > 0f && sh > 0f) ? (viewY * sh / vh) : viewY;
+        }
+
         private void sendMouseClick(final int button) {
             ensureCursorInit();
+            final float sx = toSurfaceX(cursorX);
+            final float sy = toSurfaceY(cursorY);
             try {
-                SDLActivity.onNativeMouse(button, MotionEvent.ACTION_DOWN, cursorX, cursorY, false);
+                SDLActivity.onNativeMouse(button, MotionEvent.ACTION_DOWN, sx, sy, false);
                 handler.postDelayed(() -> {
                     try {
-                        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, cursorX, cursorY, false);
+                        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, sx, sy, false);
                     } catch (Throwable ignored) {
                     }
                 }, 32L);
@@ -1220,7 +1237,7 @@ public class GameActivity extends SDLActivity {
                         menuBarPressed = 2;
                         ensureCursorInit();
                         try {
-                            SDLActivity.onNativeMouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_DOWN, cursorX, cursorY, false);
+                            SDLActivity.onNativeMouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_DOWN, toSurfaceX(cursorX), toSurfaceY(cursorY), false);
                         } catch (Throwable ignored) {}
                         invalidate();
                         return true;
@@ -1238,7 +1255,7 @@ public class GameActivity extends SDLActivity {
                     menuClickPointerId = -1;
                     if (menuBarPressed == 2) menuBarPressed = -1;
                     try {
-                        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, cursorX, cursorY, false);
+                        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, toSurfaceX(cursorX), toSurfaceY(cursorY), false);
                     } catch (Throwable ignored) {}
                     invalidate();
                     return true;
@@ -1337,9 +1354,9 @@ public class GameActivity extends SDLActivity {
                     cursorY = Math.max(0f, Math.min(getHeight(), cursorY + rawDy * boost));
                     try {
                         if (menuClickHeld) {
-                            SDLActivity.onNativeMouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_MOVE, cursorX, cursorY, false);
+                            SDLActivity.onNativeMouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_MOVE, toSurfaceX(cursorX), toSurfaceY(cursorY), false);
                         } else {
-                            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_HOVER_MOVE, cursorX, cursorY, false);
+                            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_HOVER_MOVE, toSurfaceX(cursorX), toSurfaceY(cursorY), false);
                         }
                     } catch (Throwable ignored) {
                     }

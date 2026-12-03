@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
         hero.addView(accentLine, lineLp);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.4.2");
+        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.5.0");
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(Gravity.CENTER);
@@ -339,6 +339,10 @@ public class MainActivity extends Activity {
 
         label(storageCard, getString(R.string.storage_hint), 11, COLOR_MUTED, 8);
 
+        // Extras & Unlocks card right on the PLAY tab so 3 Bosses & Cheats are easy to find!
+        LinearLayout extrasCard = addSectionCard(tabPlay, R.string.section_extras, false);
+        buildExtrasSection(extrasCard);
+
         LinearLayout aboutCard = addSectionCard(tabPlay, R.string.section_about, false);
         buildAboutSection(aboutCard);
 
@@ -406,6 +410,7 @@ public class MainActivity extends Activity {
                 .setPositiveButton(R.string.hud_reset, (d, w) -> {
                     prefs().edit()
                             .remove(GraphicsConfig.PREF_PRESET)
+                            .remove(GraphicsConfig.PREF_RES_SCALE)
                             .remove(GraphicsConfig.PREF_VBO)
                             .remove(GraphicsConfig.PREF_VSYNC)
                             .remove(GraphicsConfig.PREF_CACHE_MB)
@@ -548,6 +553,40 @@ public class MainActivity extends Activity {
             }
         });
         card.addView(presetGroup);
+
+        // 3D Render Resolution Scale
+        label(card, getString(R.string.label_res_scale), 13, COLOR_LABEL, 10);
+        float[] resScales = {1.00f, 0.85f, 0.75f, 0.60f, 0.50f};
+        int[] resLabels = {
+                R.string.res_scale_100,
+                R.string.res_scale_85,
+                R.string.res_scale_75,
+                R.string.res_scale_60,
+                R.string.res_scale_50
+        };
+        float currentScale = prefs().getFloat(GraphicsConfig.PREF_RES_SCALE, 1.00f);
+        RadioGroup resGroup = new RadioGroup(this);
+        int resChecked = -1;
+        for (int i = 0; i < resScales.length; i++) {
+            RadioButton rb = new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setText(resLabels[i]);
+            rb.setTextColor(COLOR_TEXT);
+            rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            rb.setTag(resScales[i]);
+            resGroup.addView(rb);
+            if (Math.abs(resScales[i] - currentScale) < 0.02f) resChecked = rb.getId();
+        }
+        if (resChecked != -1) resGroup.check(resChecked);
+        resGroup.setOnCheckedChangeListener((group, id) -> {
+            cancelCountdown(true);
+            View v = group.findViewById(id);
+            if (v != null) {
+                prefs().edit().putFloat(GraphicsConfig.PREF_RES_SCALE, (Float) v.getTag()).apply();
+            }
+        });
+        card.addView(resGroup);
+        label(card, getString(R.string.desc_res_scale), 11, COLOR_MUTED, 0);
 
         addPrefSwitch(card, R.string.label_vbo, R.string.desc_vbo, GraphicsConfig.PREF_VBO, false);
         addPrefSwitch(card, R.string.label_vsync, R.string.desc_vsync, GraphicsConfig.PREF_VSYNC, false);
@@ -716,7 +755,6 @@ public class MainActivity extends Activity {
 
         addPrefSwitch(card, R.string.label_small_weapons, R.string.desc_small_weapons, GraphicsConfig.PREF_SMALL_WEAPONS, true);
         addPrefSwitch(card, R.string.label_weapon_bob, R.string.desc_weapon_bob, GraphicsConfig.PREF_WEAPON_BOB, true);
-        addPrefSwitch(card, R.string.label_unlock_bosses, R.string.desc_unlock_bosses, GraphicsConfig.PREF_UNLOCK_BOSSES, false);
 
         // Optional custom crosshair overlay (Off by default)
         final HudLayout hud = HudLayout.load(this);
@@ -882,21 +920,6 @@ public class MainActivity extends Activity {
         card.addView(menuTrackpadSwitch);
         label(card, getString(R.string.desc_menu_trackpad), 11, COLOR_MUTED, 0);
 
-        Switch cheatSwitch = new Switch(this);
-        cheatSwitch.setText(R.string.label_cheat_button);
-        cheatSwitch.setTextColor(COLOR_TEXT);
-        cheatSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        cheatSwitch.setChecked(hud.showCheatButton);
-        cheatSwitch.setPadding(0, dp(8), 0, dp(2));
-        cheatSwitch.setOnCheckedChangeListener((btn, checked) -> {
-            cancelCountdown(true);
-            HudLayout current = HudLayout.load(MainActivity.this);
-            current.showCheatButton = checked;
-            current.save(MainActivity.this);
-        });
-        card.addView(cheatSwitch);
-        label(card, getString(R.string.desc_cheat_button), 11, COLOR_MUTED, 0);
-
         Switch aimOnFireSwitch = new Switch(this);
         aimOnFireSwitch.setText(R.string.label_aim_on_fire);
         aimOnFireSwitch.setTextColor(COLOR_TEXT);
@@ -1058,6 +1081,26 @@ public class MainActivity extends Activity {
                 return getString(R.string.desc_gyro_pitch, v);
             }
         };
+    }
+
+    private void buildExtrasSection(LinearLayout card) {
+        addPrefSwitch(card, R.string.label_unlock_bosses, R.string.desc_unlock_bosses, GraphicsConfig.PREF_UNLOCK_BOSSES, false);
+
+        final HudLayout hud = HudLayout.load(this);
+        Switch cheatSwitch = new Switch(this);
+        cheatSwitch.setText(R.string.label_cheat_button);
+        cheatSwitch.setTextColor(COLOR_TEXT);
+        cheatSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        cheatSwitch.setChecked(hud.showCheatButton);
+        cheatSwitch.setPadding(0, dp(10), 0, dp(2));
+        cheatSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            cancelCountdown(true);
+            HudLayout current = HudLayout.load(MainActivity.this);
+            current.showCheatButton = checked;
+            current.save(MainActivity.this);
+        });
+        card.addView(cheatSwitch);
+        label(card, getString(R.string.desc_cheat_button), 11, COLOR_MUTED, 0);
     }
 
     private void buildAboutSection(LinearLayout card) {
@@ -1316,6 +1359,7 @@ public class MainActivity extends Activity {
         float deadZone = GameActivity.moveDeadZone(prefs.getFloat(PREF_MOVE_DEAD_ZONE, GameActivity.MOVE_DEAD_ZONE_DP), fullTilt);
         Intent intent = new Intent(ctx, GameActivity.class);
         intent.putExtra(GameActivity.EXTRA_STORAGE_MODE, mode);
+        intent.putExtra(GameActivity.EXTRA_RES_SCALE, prefs.getFloat(GraphicsConfig.PREF_RES_SCALE, 1.0f));
         intent.putExtra(GameActivity.EXTRA_MOVE_FULL_TILT_DP, fullTilt);
         intent.putExtra(GameActivity.EXTRA_MOVE_DEAD_ZONE_DP, deadZone);
         int gyroMode = prefs.getInt(PREF_GYRO_MODE,
@@ -1378,6 +1422,7 @@ public class MainActivity extends Activity {
         float deadZone = savedMoveDeadZone();
         Intent intent = new Intent(this, GameActivity.class);
         intent.putExtra(GameActivity.EXTRA_STORAGE_MODE, mode);
+        intent.putExtra(GameActivity.EXTRA_RES_SCALE, prefs().getFloat(GraphicsConfig.PREF_RES_SCALE, 1.0f));
         intent.putExtra(GameActivity.EXTRA_MOVE_FULL_TILT_DP, fullTilt);
         intent.putExtra(GameActivity.EXTRA_MOVE_DEAD_ZONE_DP, deadZone);
         int gyroMode = prefs().getInt(PREF_GYRO_MODE,

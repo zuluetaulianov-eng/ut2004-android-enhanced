@@ -36,6 +36,8 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
     // Keep track of the surface size to normalize touch events
     protected float mWidth, mHeight;
+    public static volatile float sResolutionScale = 1.0f;
+    public static volatile float sSurfaceWidth = 0f, sSurfaceHeight = 0f;
 
     // Is SurfaceView ready for rendering
     public boolean mIsSurfaceReady;
@@ -110,17 +112,37 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
             return;
         }
 
+        float scale = Math.max(0.50f, Math.min(1.0f, sResolutionScale));
+        int viewW = getWidth();
+        int viewH = getHeight();
+        if (scale < 0.99f && viewW > 0 && viewH > 0 && Math.abs(width - viewW) <= 4 && Math.abs(height - viewH) <= 4) {
+            int scaledW = Math.max(320, ((int) Math.round(viewW * scale)) & ~1);
+            int scaledH = Math.max(240, ((int) Math.round(viewH * scale)) & ~1);
+            if (scaledW != width || scaledH != height) {
+                Log.i("SDL", "Applying resolution scale " + scale + ": " + width + "x" + height + " -> " + scaledW + "x" + scaledH);
+                holder.setFixedSize(scaledW, scaledH);
+                return;
+            }
+        }
+
         mWidth = width;
         mHeight = height;
+        sSurfaceWidth = width;
+        sSurfaceHeight = height;
         int nDeviceWidth = width;
         int nDeviceHeight = height;
         try
         {
             if (Build.VERSION.SDK_INT >= 17 /* Android 4.2 (JELLY_BEAN_MR1) */) {
-                DisplayMetrics realMetrics = new DisplayMetrics();
-                mDisplay.getRealMetrics( realMetrics );
-                nDeviceWidth = realMetrics.widthPixels;
-                nDeviceHeight = realMetrics.heightPixels;
+                if (scale < 0.99f) {
+                    nDeviceWidth = width;
+                    nDeviceHeight = height;
+                } else {
+                    DisplayMetrics realMetrics = new DisplayMetrics();
+                    mDisplay.getRealMetrics( realMetrics );
+                    nDeviceWidth = realMetrics.widthPixels;
+                    nDeviceHeight = realMetrics.heightPixels;
+                }
             }
         } catch(Exception ignored) {
         }
@@ -235,12 +257,14 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
 
             SDLActivity.onNativeMouse(mouseButton, action, x, y, motionListener.inRelativeMode());
         } else {
+            float touchW = getWidth() > 0 ? getWidth() : mWidth;
+            float touchH = getHeight() > 0 ? getHeight() : mHeight;
             switch(action) {
                 case MotionEvent.ACTION_MOVE:
                     for (i = 0; i < pointerCount; i++) {
                         pointerFingerId = event.getPointerId(i);
-                        x = event.getX(i) / mWidth;
-                        y = event.getY(i) / mHeight;
+                        x = event.getX(i) / touchW;
+                        y = event.getY(i) / touchH;
                         p = event.getPressure(i);
                         if (p > 1.0f) {
                             // may be larger than 1.0f on some devices
@@ -264,8 +288,8 @@ public class SDLSurface extends SurfaceView implements SurfaceHolder.Callback,
                     }
 
                     pointerFingerId = event.getPointerId(i);
-                    x = event.getX(i) / mWidth;
-                    y = event.getY(i) / mHeight;
+                    x = event.getX(i) / touchW;
+                    y = event.getY(i) / touchH;
                     p = event.getPressure(i);
                     if (p > 1.0f) {
                         // may be larger than 1.0f on some devices

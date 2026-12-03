@@ -96,6 +96,14 @@
     <string name="btn_export_settings">Export settings &amp; saves to folder</string>
 
     <string name="section_graphics">Graphics &amp; Performance</string>
+    <string name="label_res_scale">Render resolution scale</string>
+    <string name="res_scale_100" formatted="false">100% — Native (sharpest)</string>
+    <string name="res_scale_85" formatted="false">85% — High (~28% less GPU load)</string>
+    <string name="res_scale_75" formatted="false">75% — Balanced (~44% less GPU load)</string>
+    <string name="res_scale_60" formatted="false">60% — Performance (high FPS, less heat)</string>
+    <string name="res_scale_50" formatted="false">50% — Max FPS (low-end phones)</string>
+    <string name="desc_res_scale">Scales the 3D render buffer while keeping aspect ratio and crisp 100% touch HUD.</string>
+    <string name="section_extras">Extras &amp; Unlocks (Offline)</string>
     <string name="label_graphics_preset">Graphics preset</string>
     <string name="preset_default">Game default (no overrides)</string>
     <string name="preset_low">Low — Max FPS (shadows off, Normal textures)</string>

@@ -11,6 +11,7 @@ import java.util.Locale;
  */
 final class GraphicsConfig {
     static final String PREF_PRESET = "gfxPreset";
+    static final String PREF_RES_SCALE = "gfxResScale";
     static final String PREF_VBO = "gfxUseVbo";
     static final String PREF_VSYNC = "gfxUseVsync";
     static final String PREF_CACHE_MB = "gfxCacheMb";

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.0-enhanced (versionCode 10500)
+* **Nuevo icono y emblema oficial** basado en la silueta auténtica de la **"U" de Unreal** con acabado metálico en acero cepillado y reflejos ámbar/cian (todos los `mipmap`, icono redondo, adaptativo y cabecera del launcher).
+* **Control de Escala de Resolución 3D (`100%`, `85%`, `75%`, `60%`, `50%`):** escala el framebuffer OpenGL ES manteniendo la proporción exacta de pantalla y el HUD táctil al 100% de nitidez nativa (con calibración automática del Modo Trackpad y toque directo).
+* **Tarjeta *"Extras y Desbloqueos (Offline)"*** reubicada directamente en la pestaña **`JUGAR`** para encontrar al instante el **Desbloqueo de los 3 Bosses (`Malcolm`, `ClanLord`, `Xan`)** y el **Botón de Cheats (`CMD`)**.
+
 ## v1.4.2-enhanced (versionCode 10402)
 * **Launcher organizado en 3 pestañas (`JUGAR` | `VIDEO Y AUDIO` | `CONTROLES`)**, auto-colapsado de *Almacenamiento* cuando el juego ya está listo y botones de *Restaurar recomendados*.
 * **Desbloqueo de los 3 Bosses (`Malcolm`, `ClanLord`, `Xan`)** opcional desde el launcher (desactivado por defecto).

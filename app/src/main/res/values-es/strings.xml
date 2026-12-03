@@ -96,6 +96,14 @@
     <string name="btn_export_settings">Exportar ajustes y partidas a la carpeta</string>
 
     <string name="section_graphics">Gráficos y Rendimiento</string>
+    <string name="label_res_scale">Escala de resolución 3D</string>
+    <string name="res_scale_100" formatted="false">100% — Nativa (máxima nitidez)</string>
+    <string name="res_scale_85" formatted="false">85% — Alta (~28% menos carga GPU)</string>
+    <string name="res_scale_75" formatted="false">75% — Equilibrada (~44% menos carga GPU)</string>
+    <string name="res_scale_60" formatted="false">60% — Rendimiento (más FPS, menos calor)</string>
+    <string name="res_scale_50" formatted="false">50% — Máx. FPS (móviles gama baja)</string>
+    <string name="desc_res_scale">Escala la resolución 3D manteniendo tu proporción de pantalla y el HUD táctil al 100% de nitidez.</string>
+    <string name="section_extras">Extras y Desbloqueos (Offline)</string>
     <string name="label_graphics_preset">Perfil gráfico</string>
     <string name="preset_default">Por defecto del juego (sin cambios)</string>
     <string name="preset_low">Bajo — Máx. FPS (sin sombras, texturas Normal)</string>

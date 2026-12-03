@@ -34,7 +34,7 @@ Este proyecto nace como una **reconstrucción limpia en Gradle** y mejora integr
 * Botón Atrás de Android mapeado a `ESC` dentro de los menús.
 
 ### Gráficos, Cámara y Audio Avanzados
-* **Perfiles gráficos** (Por defecto / Bajo / Medio / Alto / Ultra) con control de caché de memoria (`32–512 MB`), FPS objetivo, Brillo, Gamma, VBO y VSync.
+* **Perfiles gráficos** (Por defecto / Bajo / Medio / Alto / Ultra) + **Escala de resolución 3D (`100%` / `85%` / `75%` / `60%` / `50%`)** manteniendo el HUD táctil al 100% de nitidez, caché de memoria (`32–512 MB`), FPS objetivo, Brillo, Gamma, VBO y VSync.
 * **Ajuste de FOV móvil:** `AutoFOV`, FOV base (`75°–110°`), `ReferenceAspect` (16:9 / 16:10 / 4:3) y **`WeaponScale`** (`0.20` por defecto para evitar armas estiradas en pantallas panorámicas).
 * **Opciones de arma:** Posición (Derecha / Izquierda / Centro / Oculta), armas compactas y balanceo al correr.
 * **Audio OpenAL avanzado:** Audio 3D espacial, **HRTF para auriculares**, canales (`16–64`) y modo ahorro de CPU.
