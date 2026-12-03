@@ -45,6 +45,11 @@ Este proyecto nace como una **reconstrucción limpia en Gradle** y mejora integr
 * **Escáner LAN UDP** en Wi-Fi local.
 * **Crear partida rápida (Host LAN)** eligiendo modo, mapa y bots.
 
+### Gestor Seguro de Mods y Addons (`ModsActivity`)
+* Instalación desde `.zip` con clasificación automática de mapas, personajes, texturas, modelos y mutators.
+* **Protección de integridad:** nunca sobrescribe archivos base críticos, bloquea `.dll`/`.exe` de Windows y guarda manifiesto por addon para desinstalación atómica limpia.
+* Detección de conversiones totales (`-mod=`), selector rápido de mutators (`.ucl`) con **Modo Seguro**, limpieza de `Cache/` y reparación automática de personajes faltantes en `User.ini`.
+
 ---
 
 ## Instalación y Uso / Installation

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.4.0-enhanced (versionCode 10400)
+* **Gestor Seguro de Mods y Addons (`ModsActivity` + `ModManager`):**
+  * Instalador de `.zip` con clasificación automática por tipo de archivo (`.ut2`, `.u`, `.ucl`, `.upl`, `.utx`, `.usx`, `.ukx`, `.uax`, `.ogg`, `.ka`) y registro de manifiesto para **desinstalación atómica limpia** sin afectar archivos base.
+  * Protección estricta contra sobrescritura de archivos críticos (`UT2004.ini`, `User.ini`, `Core.u`, `Engine.u`, etc.) y bloqueo automático de binarios Windows incompatibles (`.dll`, `.exe`).
+  * Detección automática de **Conversiones Totales (`-mod=`)** con lanzamiento en 1 toque y tamaño en MB.
+  * Escáner de **Mutators (`.ucl`)** con checkboxes y botón **Modo Seguro (desactivar todos)**.
+  * Utilidad **Limpiar caché y verificar integridad**: limpia `Cache/`, repara personajes eliminados en `User.ini` (evita huecos vacíos en la selección de personajes) y detecta `ServerPackages` huérfanos.
+
 ## v1.3.5-enhanced (versionCode 10305)
 * Añadido apartado **Acerca del Proyecto y Aviso Legal** (bilingüe ES/EN) en el launcher con créditos a **Capython**, mención transparente del uso de agente de IA y enlace al repositorio en GitHub.
 * Añadida documentación completa de código abierto (`README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `.gitignore`).

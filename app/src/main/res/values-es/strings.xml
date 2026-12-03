@@ -7,6 +7,44 @@
     <string name="btn_start_game">Iniciar juego</string>
     <string name="btn_start_game_countdown">Iniciar juego (%d)</string>
     <string name="btn_multiplayer">Multijugador / LAN</string>
+    <string name="btn_mods">Mods / Addons</string>
+
+    <string name="mods_title">GESTOR DE MODS Y ADDONS</string>
+    <string name="mods_subtitle">Instalación segura, desinstalación limpia y mutators</string>
+    <string name="mods_no_game">Aún no hay carpeta UT2004 configurada. Configúrala primero en el launcher.</string>
+    <string name="mods_section_install">Instalar Addon (.zip)</string>
+    <string name="mods_install_hint">Instala mapas (.ut2), personajes (.upl), skins (.utx), modelos (.ukx) y mutators (.u/.ucl). Los archivos base protegidos y .dll/.exe de Windows se omiten automáticamente por seguridad.</string>
+    <string name="mods_btn_pick_zip">Instalar addon desde .zip…</string>
+    <string name="mods_installing">Instalando addon…</string>
+    <string name="mods_install_ok">Instalado "%1$s" (%2$d archivos, %3$s).</string>
+    <string name="mods_install_warn">Instalado "%1$s" (%2$d archivos, %3$s). Omitidos %4$d archivos protegidos o incompatibles (.dll/.exe).</string>
+    <string name="mods_install_empty">No se encontraron archivos compatibles de UT2004 dentro de ese .zip.</string>
+    <string name="mods_install_err">Error al instalar: %s</string>
+
+    <string name="mods_section_managed">Addons Instalados (Borrado Seguro)</string>
+    <string name="mods_no_managed">Aún no hay addons instalados desde el gestor.</string>
+    <string name="mods_uninstall_title">¿Desinstalar addon?</string>
+    <string name="mods_uninstall_msg">¿Eliminar "%1$s" (%2$d archivos, %3$s) y limpiar caché y rastros de personajes?</string>
+    <string name="mods_uninstalled">Desinstalado "%1$s" y rastros limpiados.</string>
+
+    <string name="mods_section_tc">Conversiones Totales (-mod=)</string>
+    <string name="mods_no_tc">No se detectaron carpetas de mods con UT2004Mod.ini.</string>
+    <string name="mods_btn_launch_mod">Lanzar</string>
+    <string name="mods_delete_tc_title">¿Eliminar carpeta del mod?</string>
+    <string name="mods_delete_tc_msg">¿Eliminar permanentemente la carpeta "%1$s" (%2$s)?</string>
+    <string name="mods_deleted_tc">Mod "%s" eliminado.</string>
+
+    <string name="mods_section_mutators">Mutators (Activos al Iniciar)</string>
+    <string name="mods_mutators_hint">Los mutators marcados se activan al iniciar partida. Desmarca todos para Modo Seguro.</string>
+    <string name="mods_btn_clear_mutators">Desactivar todos (Modo Seguro)</string>
+    <string name="mods_no_mutators">No se encontraron mutators (.ucl) en System/.</string>
+
+    <string name="mods_section_maintenance">Integridad y Limpieza</string>
+    <string name="mods_btn_clean_cache">Limpiar caché y verificar integridad</string>
+    <string name="mods_clean_done">Eliminados %1$d archivo(s) de caché. %2$s</string>
+    <string name="mods_char_reset">Personaje faltante en User.ini restablecido a Jakob.</string>
+    <string name="mods_integrity_ok">Archivos base y User.ini en buen estado.</string>
+    <string name="mods_orphan_pkgs">Aviso: %d ServerPackages faltantes en UT2004.ini.</string>
 
     <string name="mp_title">MULTIJUGADOR Y LAN</string>
     <string name="mp_subtitle">Online (cross-play PC), Wi-Fi local o VPN privada</string>

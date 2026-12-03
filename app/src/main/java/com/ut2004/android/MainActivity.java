@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
         hero.addView(accentLine, lineLp);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.3.5");
+        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.4.0");
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(Gravity.CENTER);
@@ -227,26 +227,29 @@ public class MainActivity extends Activity {
         hero.addView(startButton, startLp);
         startButton.setOnClickListener(v -> launchGame());
 
-        // Secondary Multiplayer / LAN button inside hero
-        Button mpBtn = new Button(this);
-        mpBtn.setText(R.string.btn_multiplayer);
-        mpBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        mpBtn.setTypeface(Typeface.DEFAULT_BOLD);
-        mpBtn.setAllCaps(false);
-        mpBtn.setTextColor(COLOR_ACCENT);
-        GradientDrawable mpBg = new GradientDrawable();
-        mpBg.setColor(0xFF1A283A);
-        mpBg.setCornerRadius(dp(10));
-        mpBg.setStroke(dp(1), 0xFF3A6084);
-        mpBtn.setBackground(mpBg);
-        LinearLayout.LayoutParams mpLp = new LinearLayout.LayoutParams(
+        // Secondary row: Multiplayer / LAN + Mods / Addons inside hero
+        LinearLayout quickRow = new LinearLayout(this);
+        quickRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams qrLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
-        mpLp.topMargin = dp(8);
-        hero.addView(mpBtn, mpLp);
+        qrLp.topMargin = dp(8);
+
+        Button mpBtn = makeHeroSecondaryBtn(R.string.btn_multiplayer);
         mpBtn.setOnClickListener(v -> {
             cancelCountdown(true);
             startActivity(new Intent(this, MultiplayerActivity.class));
         });
+        LinearLayout.LayoutParams mpLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        mpLp.rightMargin = dp(6);
+        quickRow.addView(mpBtn, mpLp);
+
+        Button modsBtn = makeHeroSecondaryBtn(R.string.btn_mods);
+        modsBtn.setOnClickListener(v -> {
+            cancelCountdown(true);
+            startActivity(new Intent(this, ModsActivity.class));
+        });
+        quickRow.addView(modsBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        hero.addView(quickRow, qrLp);
 
         root.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -960,6 +963,21 @@ public class MainActivity extends Activity {
         }
     }
 
+    private Button makeHeroSecondaryBtn(int textRes) {
+        Button b = new Button(this);
+        b.setText(textRes);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setAllCaps(false);
+        b.setTextColor(COLOR_ACCENT);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF1A283A);
+        bg.setCornerRadius(dp(10));
+        bg.setStroke(dp(1), 0xFF3A6084);
+        b.setBackground(bg);
+        return b;
+    }
+
     private Button mkButton(LinearLayout parent, String text) {
         Button b = new Button(this);
         b.setText(text);
@@ -1165,7 +1183,17 @@ public class MainActivity extends Activity {
         String renderer = prefs.getString(PREF_RENDERER, "");
         String gfxArgs = GraphicsConfig.buildEngineArgs(prefs);
         StringBuilder allArgs = new StringBuilder();
-        if (travelUrl != null && !travelUrl.trim().isEmpty()) allArgs.append(travelUrl.trim()).append(' ');
+        String urlWithMuts = travelUrl != null ? travelUrl.trim() : "";
+        java.util.Set<String> muts = prefs.getStringSet(ModsActivity.PREF_MUTATORS, null);
+        if (muts != null && !muts.isEmpty() && !urlWithMuts.isEmpty() && urlWithMuts.contains("?Game=")) {
+            StringBuilder mutList = new StringBuilder();
+            for (String m : muts) {
+                if (mutList.length() > 0) mutList.append(',');
+                mutList.append(m);
+            }
+            urlWithMuts = urlWithMuts + "?Mutator=" + mutList;
+        }
+        if (!urlWithMuts.isEmpty()) allArgs.append(urlWithMuts).append(' ');
         if (!renderer.trim().isEmpty()) allArgs.append(renderer.trim()).append(' ');
         if (!gfxArgs.isEmpty()) allArgs.append(gfxArgs);
         String finalArgs = allArgs.toString().trim();
