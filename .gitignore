@@ -1,0 +1,19 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+
+# Local unpacked / original / compiled APKs (distribute via GitHub Releases instead)
+unpacked/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS / temporary files
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,30 @@
+# Changelog
+
+## v1.3.5-enhanced (versionCode 10305)
+* Añadido apartado **Acerca del Proyecto y Aviso Legal** (bilingüe ES/EN) en el launcher con créditos a **Capython**, mención transparente del uso de agente de IA y enlace al repositorio en GitHub.
+* Añadida documentación completa de código abierto (`README.md`, `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `.gitignore`).
+
+## v1.3.4-enhanced (versionCode 10304)
+* Posicionamiento inteligente del botón `SEAT` para evitar solapamiento si `DRV` está cerca del borde izquierdo.
+* Sanitización del nombre de jugador en Multijugador.
+* Protección de ciclo de vida en el escáner LAN y mensajes precisos según almacenamiento interno/externo.
+* Sincronización instantánea del switch *Disparo asistido* al cambiar preset de HUD.
+* Añadido permiso `VIBRATE` para vibración en mandos físicos compatibles.
+
+## v1.3.3-enhanced (versionCode 10303)
+* **Pantalla dedicada `MultiplayerActivity`:** nombre de jugador, IP local automática, conexión directa IP:Puerto, favoritos, escáner LAN UDP y Host rápido.
+* **Modo Vehículo (`DRV`) + `SEAT`:** stick analógico amplio y fijo (`44 dp`) con curva cuadrática suave para conducción.
+* **6 mejoras UX de control:** umbral `4 dp` en Aim-on-Fire, sensibilidad vertical `Y` independiente (`0.70x`), apertura automática de la Rueda Radial de Armas (`170 ms`), bloqueo multi-touch en stick izquierdo, `RIGHT_FIRE_ASSIST` opcional y aceleración suave en Trackpad de menú.
+* **Mira superpuesta personalizada** opcional (desactivada por defecto).
+
+## v1.3.2-enhanced (versionCode 10302)
+* Corrección de `GraphicsConfig` para aplicar FOV, cámara, brillo/gamma y audio incluso con perfil *"Por defecto del juego"*.
+* Soporte de arrastrar sliders manteniendo `CLICK` en Modo Trackpad de menú.
+* Transición instantánea menú ↔ combate y cooldown anti-solapamiento en `DODGE`.
+* Tercera persona (`3P`) más cercana (`CloseBehindView` / `CameraDist 4.8`) y FOV base configurable.
+* Secciones avanzadas explicadas: **Cámara, FOV y Armas** y **Audio Avanzado (OpenAL 3D/HRTF)**.
+
+## v1.3.1-enhanced (versionCode 10301)
+* Reconstrucción limpia en proyecto Android Gradle (eliminado todo código inyectado de terceros, SDL 2.32.11 oficial, compatibilidad `arm64-v8a` / `armeabi-v7a` / `x86_64`).
+* Icono propio con la "U" metálica (adaptativo + todos los `mipmap`) y rediseño estético del launcher con tarjetas colapsables bilingües (ES/EN).
+* Controles táctiles de arena shooter: Aim-on-Fire, botón `DODGE`, Rueda Radial de Armas, aceleración de cámara, presets 2/3/4 dedos, Editor HUD y Modo Menú Inteligente.
