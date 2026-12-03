@@ -137,6 +137,8 @@
     <string name="desc_small_weapons">Shrinks first-person weapons so they cover less of your phone screen.</string>
     <string name="label_weapon_bob">Weapon walk bobbing</string>
     <string name="desc_weapon_bob">Subtle weapon sway while running. Turn off for steadier mobile aiming.</string>
+    <string name="label_unlock_bosses">Unlock 3 Bosses (Malcolm, ClanLord, Xan)</string>
+    <string name="desc_unlock_bosses">Unlocks the 3 hidden boss characters immediately without editing System/User.ini.</string>
     <string name="label_crosshair_style">Custom crosshair overlay</string>
     <string name="xhair_off">Off (use game crosshair)</string>
     <string name="xhair_dot">Center dot</string>
@@ -164,6 +166,8 @@
 
     <string name="label_menu_trackpad">Start menus in Trackpad mode</string>
     <string name="desc_menu_trackpad">Uses a laptop-style cursor in UT2004 menus. You can switch anytime via the top bar.</string>
+    <string name="label_cheat_button">In-game Cheats / Commands button (offline)</string>
+    <string name="desc_cheat_button">Shows a small CMD button for classic bot-match cheats (God, Fly, All Weapons, Slow-Mo). Off by default.</string>
     <string name="label_renderer">Renderer</string>
     <string name="renderer_default">The game\'s choice</string>
     <string name="renderer_gl4es">GL4ES (OpenGL ES via gl4es)</string>
@@ -250,6 +254,14 @@
     <string name="hud_zone_look">AIM / LOOK</string>
 
     <string name="section_about">About &amp; Legal Notice</string>
+    <string name="tab_play">PLAY</string>
+    <string name="tab_video">VIDEO &amp; AUDIO</string>
+    <string name="tab_controls">CONTROLS</string>
+    <string name="btn_reset_video">Reset video &amp; audio to recommended</string>
+    <string name="btn_reset_controls">Reset controls &amp; HUD to recommended</string>
+    <string name="dialog_reset_title">Restore recommended settings?</string>
+    <string name="dialog_reset_msg">This will reset the settings in this tab to recommended defaults (your game folder and saves are untouched).</string>
+    <string name="msg_settings_reset">Recommended settings restored.</string>
     <string name="about_body">UT2004 Android Enhanced Edition is an open-source community enhancement built upon an existing legacy Android port of Unreal Tournament 2004, rebuilt as a clean Gradle project without third-party repackaging code.\n\nAuthor: Capython\nDevelopment: Created with the assistance of an AI coding agent.\n\nLegal Notice: Unreal Tournament 2004 is a trademark and copyright of Epic Games, Inc. / Digital Extremes. This application does NOT include or distribute any copyrighted game assets; you must provide your own legal PC copy of UT2004. SDL2 and OpenAL belong to their respective open-source authors.</string>
     <string name="btn_open_github">Open GitHub Repository</string>
 </resources>

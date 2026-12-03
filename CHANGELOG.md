@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.4.2-enhanced (versionCode 10402)
+* **Launcher organizado en 3 pestañas (`JUGAR` | `VIDEO Y AUDIO` | `CONTROLES`)**, auto-colapsado de *Almacenamiento* cuando el juego ya está listo y botones de *Restaurar recomendados*.
+* **Desbloqueo de los 3 Bosses (`Malcolm`, `ClanLord`, `Xan`)** opcional desde el launcher (desactivado por defecto).
+* **Menú emergente de Cheats / Comandos (`CMD`)** opcional para partidas con bots (desactivado por defecto), con cabecera, botón `✕` y confirmación visual breve.
+* **HUD táctil más despejado:** utilidades (`TAB`, `3P`, `DRV`, `CMD`) agrupadas en franja superior compacta dejando libre toda la zona central derecha para apuntar.
+* **Barra de Menú plegable (`−` / `☰`):** permite ocultarla a un mini botón en la esquina superior para acceder sin estorbos a las pestañas superiores de UT2004.
+
+## v1.4.1-enhanced (versionCode 10401)
+* Corrección en `ModManager` para validar `ServerPackages` en `System/`, `Textures/`, `Animations/`, `StaticMeshes/` y `Sounds/` (cero falsos positivos).
+* Validación previa de permiso de escritura en almacenamiento externo y botón *Partida rápida con mutators* en `ModsActivity`.
+
 ## v1.4.0-enhanced (versionCode 10400)
 * **Gestor Seguro de Mods y Addons (`ModsActivity` + `ModManager`):**
   * Instalador de `.zip` con clasificación automática por tipo de archivo (`.ut2`, `.u`, `.ucl`, `.upl`, `.utx`, `.usx`, `.ukx`, `.uax`, `.ogg`, `.ka`) y registro de manifiesto para **desinstalación atómica limpia** sin afectar archivos base.

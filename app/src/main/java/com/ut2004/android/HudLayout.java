@@ -31,20 +31,21 @@ final class HudLayout {
     static final int CROSSHAIR_CIRCLE = 4;
 
     enum ButtonId {
-        MENU("MENU", "touch_overlay/menu.png", 0.05f, 0.09f, 0.72f, false, false),
-        NEXT("WPN", "touch_overlay/next-weapon.png", 0.91f, 0.24f, 0.94f, false, false),
-        FIRE("FIRE", "touch_overlay/fire.png", 0.90f, 0.54f, 1.12f, false, false),
+        MENU("MENU", "touch_overlay/menu.png", 0.05f, 0.08f, 0.70f, false, false),
+        NEXT("WPN", "touch_overlay/next-weapon.png", 0.93f, 0.22f, 0.90f, false, false),
+        FIRE("FIRE", "touch_overlay/fire.png", 0.90f, 0.56f, 1.12f, false, false),
         FIRE_LEFT("FIRE", "touch_overlay/fire.png", 0.12f, 0.26f, 1.05f, false, true),
-        ALTFIRE("ALT", "touch_overlay/alternate-fire.png", 0.78f, 0.66f, 0.98f, false, false),
-        JUMP("JUMP", "touch_overlay/jump.png", 0.89f, 0.82f, 0.96f, false, false),
-        DODGE("DODGE", null, 0.76f, 0.86f, 0.90f, false, false),
-        CROUCH("CROUCH", "touch_overlay/crouch.png", 0.65f, 0.88f, 0.84f, false, false),
-        PREV("PREV", null, 0.81f, 0.24f, 0.78f, true, false),
-        USE("USE", null, 0.71f, 0.44f, 0.78f, true, false),
-        DRIVE("DRV", null, 0.62f, 0.44f, 0.74f, true, false),
-        BEST("BEST", null, 0.81f, 0.44f, 0.78f, true, false),
-        SCORES("TAB", null, 0.14f, 0.09f, 0.70f, true, false),
-        CAM("3P", null, 0.23f, 0.09f, 0.70f, true, false);
+        ALTFIRE("ALT", "touch_overlay/alternate-fire.png", 0.78f, 0.68f, 0.98f, false, false),
+        JUMP("JUMP", "touch_overlay/jump.png", 0.90f, 0.84f, 0.96f, false, false),
+        DODGE("DODGE", null, 0.77f, 0.87f, 0.88f, false, false),
+        CROUCH("CROUCH", "touch_overlay/crouch.png", 0.66f, 0.88f, 0.82f, false, false),
+        PREV("PREV", null, 0.84f, 0.12f, 0.68f, true, false),
+        BEST("BEST", null, 0.76f, 0.12f, 0.68f, true, false),
+        USE("USE", null, 0.93f, 0.37f, 0.74f, true, false),
+        SCORES("TAB", null, 0.13f, 0.08f, 0.64f, true, false),
+        CAM("3P", null, 0.21f, 0.08f, 0.64f, true, false),
+        DRIVE("DRV", null, 0.29f, 0.08f, 0.64f, true, false),
+        CHEATS("CMD", null, 0.37f, 0.08f, 0.64f, false, false);
 
         final String label;
         final String iconAsset;
@@ -81,6 +82,7 @@ final class HudLayout {
     float opacity = 0.55f;
     boolean showExtraButtons = true;
     boolean showLeftFire = false;
+    boolean showCheatButton = false;
     boolean aimOnFire = true;
     boolean rightFireAssist = true;
     float lookSensitivity = 1.0f;
@@ -116,10 +118,10 @@ final class HudLayout {
             positions.put(ButtonId.JUMP, new ButtonPos(0.91f, 0.83f));
             positions.put(ButtonId.DODGE, new ButtonPos(0.79f, 0.87f));
             positions.put(ButtonId.CROUCH, new ButtonPos(0.68f, 0.88f));
-            positions.put(ButtonId.NEXT, new ButtonPos(0.92f, 0.24f));
-            positions.put(ButtonId.PREV, new ButtonPos(0.83f, 0.24f));
-            positions.put(ButtonId.USE, new ButtonPos(0.74f, 0.44f));
-            positions.put(ButtonId.BEST, new ButtonPos(0.83f, 0.44f));
+            positions.put(ButtonId.NEXT, new ButtonPos(0.93f, 0.22f));
+            positions.put(ButtonId.PREV, new ButtonPos(0.84f, 0.12f));
+            positions.put(ButtonId.BEST, new ButtonPos(0.76f, 0.12f));
+            positions.put(ButtonId.USE, new ButtonPos(0.93f, 0.37f));
         } else if (PRESET_4_FINGER.equals(presetName)) {
             showLeftFire = true;
             rightFireAssist = false;
@@ -146,6 +148,7 @@ final class HudLayout {
     }
 
     boolean isVisible(ButtonId id) {
+        if (id == ButtonId.CHEATS) return showCheatButton;
         if (id.leftFire) return showLeftFire;
         return !id.optional || showExtraButtons;
     }
@@ -201,6 +204,7 @@ final class HudLayout {
             layout.opacity = clamp(parseFloat(props.getProperty("opacity"), 0.55f), 0.15f, 1.0f);
             layout.showExtraButtons = Boolean.parseBoolean(props.getProperty("showExtraButtons", "true"));
             layout.showLeftFire = Boolean.parseBoolean(props.getProperty("showLeftFire", Boolean.toString(layout.showLeftFire)));
+            layout.showCheatButton = Boolean.parseBoolean(props.getProperty("showCheatButton", "false"));
             layout.aimOnFire = Boolean.parseBoolean(props.getProperty("aimOnFire", "true"));
             layout.rightFireAssist = Boolean.parseBoolean(props.getProperty("rightFireAssist", Boolean.toString(layout.rightFireAssist)));
             layout.lookSensitivity = clamp(parseFloat(props.getProperty("lookSensitivity"), 1.0f), 0.3f, 3.0f);
@@ -232,6 +236,7 @@ final class HudLayout {
         props.setProperty("opacity", String.format(Locale.US, "%.3f", opacity));
         props.setProperty("showExtraButtons", Boolean.toString(showExtraButtons));
         props.setProperty("showLeftFire", Boolean.toString(showLeftFire));
+        props.setProperty("showCheatButton", Boolean.toString(showCheatButton));
         props.setProperty("aimOnFire", Boolean.toString(aimOnFire));
         props.setProperty("rightFireAssist", Boolean.toString(rightFireAssist));
         props.setProperty("lookSensitivity", String.format(Locale.US, "%.3f", lookSensitivity));

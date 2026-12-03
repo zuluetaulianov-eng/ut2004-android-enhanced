@@ -26,6 +26,7 @@ final class GraphicsConfig {
     static final String PREF_HANDEDNESS = "gfxHandedness";
     static final String PREF_SMALL_WEAPONS = "gfxSmallWeapons";
     static final String PREF_WEAPON_BOB = "gfxWeaponBob";
+    static final String PREF_UNLOCK_BOSSES = "gfxUnlockBosses";
 
     static final String PREF_AUDIO_3D = "aud3d";
     static final String PREF_AUDIO_HRTF = "audHrtf";
@@ -146,6 +147,9 @@ final class GraphicsConfig {
         args.add("-ini:User:[Engine.Controller]:Handedness=" + hand);
         args.add("-ini:User:[Engine.PlayerController]:bSmallWeapons=" + (smallWeapons ? "True" : "False"));
         args.add("-ini:User:[Engine.PlayerController]:bWeaponBob=" + (weaponBob ? "True" : "False"));
+        if (prefs.getBoolean(PREF_UNLOCK_BOSSES, false)) {
+            args.add("-ini:User:[GUI2K4.UT2k4MainPage]:TotalUnlockedCharacters=Malcolm;ClanLord;Xan");
+        }
 
         // Advanced OpenAL Audio
         boolean audio3d = prefs.getBoolean(PREF_AUDIO_3D, true);

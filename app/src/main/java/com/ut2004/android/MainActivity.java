@@ -153,14 +153,58 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(24), dp(18), dp(28));
+        root.setPadding(dp(16), dp(18), dp(16), dp(26));
         root.setLayoutParams(new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
         scroll.addView(root);
 
-        // Hero Banner Header
+        // Top 3-Tab Navigation Bar (PLAY | VIDEO & AUDIO | CONTROLS)
+        LinearLayout tabBar = new LinearLayout(this);
+        tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        tabBar.setPadding(dp(4), dp(4), dp(4), dp(4));
+        GradientDrawable tabBarBg = new GradientDrawable();
+        tabBarBg.setColor(0xFF141C28);
+        tabBarBg.setCornerRadius(dp(12));
+        tabBarBg.setStroke(dp(1), COLOR_CARD_BORDER);
+        tabBar.setBackground(tabBarBg);
+        LinearLayout.LayoutParams tbLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        tbLp.bottomMargin = dp(12);
+        root.addView(tabBar, tbLp);
+
+        final Button[] tabBtns = new Button[3];
+        int[] tabLabels = {R.string.tab_play, R.string.tab_video, R.string.tab_controls};
+        final LinearLayout tabPlay = new LinearLayout(this);
+        tabPlay.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout tabVideo = new LinearLayout(this);
+        tabVideo.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout tabControls = new LinearLayout(this);
+        tabControls.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout[] tabPanels = {tabPlay, tabVideo, tabControls};
+
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            Button tb = new Button(this);
+            tb.setText(tabLabels[i]);
+            tb.setAllCaps(true);
+            tb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            tb.setTypeface(Typeface.DEFAULT_BOLD);
+            tb.setPadding(dp(4), 0, dp(4), 0);
+            tb.setOnClickListener(v -> {
+                cancelCountdown(true);
+                selectTab(idx, tabBtns, tabPanels);
+            });
+            tabBtns[i] = tb;
+            tabBar.addView(tb, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        }
+
+        root.addView(tabPlay);
+        root.addView(tabVideo);
+        root.addView(tabControls);
+
+        // Hero Banner Header (inside PLAY tab)
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -201,7 +245,7 @@ public class MainActivity extends Activity {
         hero.addView(accentLine, lineLp);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.4.1");
+        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.4.2");
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(Gravity.CENTER);
@@ -251,11 +295,15 @@ public class MainActivity extends Activity {
         quickRow.addView(modsBtn, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         hero.addView(quickRow, qrLp);
 
-        root.addView(hero, new LinearLayout.LayoutParams(
+        tabPlay.addView(hero, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Section 1: Storage & Game Files (expanded by default)
-        LinearLayout storageCard = addSectionCard(root, R.string.section_storage, true);
+        boolean hasInternal = GameActivity.hasGameTree(GameActivity.internalRoot(this));
+        boolean hasExternal = GameActivity.hasGameTree(GameActivity.resolveExternalRoot(this));
+        boolean gameReady = hasInternal || hasExternal;
+
+        // TAB 1 (PLAY): Storage (auto-collapsed if game is already ready!) + About & Legal
+        LinearLayout storageCard = addSectionCard(tabPlay, R.string.section_storage, !gameReady);
         label(storageCard, getString(R.string.label_run_from), 13, COLOR_LABEL, 4);
 
         storageSwitch = new Switch(this);
@@ -291,29 +339,33 @@ public class MainActivity extends Activity {
 
         label(storageCard, getString(R.string.storage_hint), 11, COLOR_MUTED, 8);
 
-        // Section 2: Graphics & Performance (collapsible)
-        LinearLayout gfxCard = addSectionCard(root, R.string.section_graphics, false);
+        LinearLayout aboutCard = addSectionCard(tabPlay, R.string.section_about, false);
+        buildAboutSection(aboutCard);
+
+        // TAB 2 (VIDEO & AUDIO): Graphics + Camera/FOV/Weapons + Audio + Reset
+        LinearLayout gfxCard = addSectionCard(tabVideo, R.string.section_graphics, true);
         buildGraphicsSection(gfxCard);
 
-        // Section 3: Camera, FOV & Weapons (collapsible)
-        LinearLayout camCard = addSectionCard(root, R.string.section_camera, false);
+        LinearLayout camCard = addSectionCard(tabVideo, R.string.section_camera, false);
         buildCameraSection(camCard);
 
-        // Section 4: Advanced Audio (collapsible)
-        LinearLayout audioCard = addSectionCard(root, R.string.section_audio, false);
+        LinearLayout audioCard = addSectionCard(tabVideo, R.string.section_audio, false);
         buildAudioSection(audioCard);
 
-        // Section 5: Touch Controls & HUD (collapsible)
-        LinearLayout touchCard = addSectionCard(root, R.string.section_touch, false);
+        Button resetVideoBtn = mkButton(tabVideo, getString(R.string.btn_reset_video));
+        resetVideoBtn.setOnClickListener(v -> confirmResetVideo());
+
+        // TAB 3 (CONTROLS): Touch HUD + Gyro + Reset
+        LinearLayout touchCard = addSectionCard(tabControls, R.string.section_touch, true);
         buildTouchSection(touchCard);
 
-        // Section 6: Gyro Aiming (collapsible)
-        LinearLayout gyroCard = addSectionCard(root, R.string.section_gyro, false);
+        LinearLayout gyroCard = addSectionCard(tabControls, R.string.section_gyro, false);
         buildGyroSection(gyroCard);
 
-        // Section 7: About & Legal Notice (collapsible)
-        LinearLayout aboutCard = addSectionCard(root, R.string.section_about, false);
-        buildAboutSection(aboutCard);
+        Button resetCtrlBtn = mkButton(tabControls, getString(R.string.btn_reset_controls));
+        resetCtrlBtn.setOnClickListener(v -> confirmResetControls());
+
+        selectTab(0, tabBtns, tabPanels);
 
         setContentView(scroll);
         scroll.getViewTreeObserver().addOnTouchModeChangeListener(isInTouchMode -> {
@@ -322,14 +374,91 @@ public class MainActivity extends Activity {
             }
         });
 
-        boolean hasInternal = GameActivity.hasGameTree(GameActivity.internalRoot(this));
-        boolean hasExternal = GameActivity.hasGameTree(GameActivity.resolveExternalRoot(this));
         storageSwitch.setChecked(prefs().getBoolean(PREF_EXTERNAL, !hasInternal));
         applyStorageSwitchText();
         refreshStatusAsync();
-        if (hasInternal || hasExternal) {
+        if (gameReady) {
             startCountdown();
         }
+    }
+
+    private void selectTab(int activeIdx, Button[] tabBtns, LinearLayout[] tabPanels) {
+        for (int i = 0; i < tabBtns.length; i++) {
+            boolean active = (i == activeIdx);
+            tabPanels[i].setVisibility(active ? View.VISIBLE : View.GONE);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(9));
+            if (active) {
+                bg.setColor(COLOR_TITLE);
+                tabBtns[i].setTextColor(0xFF0A0F17);
+            } else {
+                bg.setColor(0x00000000);
+                tabBtns[i].setTextColor(COLOR_LABEL);
+            }
+            tabBtns[i].setBackground(bg);
+        }
+    }
+
+    private void confirmResetVideo() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_reset_title)
+                .setMessage(R.string.dialog_reset_msg)
+                .setPositiveButton(R.string.hud_reset, (d, w) -> {
+                    prefs().edit()
+                            .remove(GraphicsConfig.PREF_PRESET)
+                            .remove(GraphicsConfig.PREF_VBO)
+                            .remove(GraphicsConfig.PREF_VSYNC)
+                            .remove(GraphicsConfig.PREF_CACHE_MB)
+                            .remove(GraphicsConfig.PREF_MIN_FPS)
+                            .remove(GraphicsConfig.PREF_BRIGHTNESS)
+                            .remove(GraphicsConfig.PREF_GAMMA)
+                            .remove(GraphicsConfig.PREF_AUTOFOV)
+                            .remove(GraphicsConfig.PREF_BASE_FOV)
+                            .remove(GraphicsConfig.PREF_FOV_ASPECT)
+                            .remove(GraphicsConfig.PREF_WEAPON_SCALE)
+                            .remove(GraphicsConfig.PREF_UI_SCALE)
+                            .remove(GraphicsConfig.PREF_HANDEDNESS)
+                            .remove(GraphicsConfig.PREF_SMALL_WEAPONS)
+                            .remove(GraphicsConfig.PREF_WEAPON_BOB)
+                            .remove(GraphicsConfig.PREF_UNLOCK_BOSSES)
+                            .remove(GraphicsConfig.PREF_AUDIO_3D)
+                            .remove(GraphicsConfig.PREF_AUDIO_HRTF)
+                            .remove(GraphicsConfig.PREF_AUDIO_LOW)
+                            .remove(GraphicsConfig.PREF_AUDIO_CHANNELS)
+                            .remove(PREF_RENDERER)
+                            .remove(GraphicsConfig.PREF_EXTRA_ARGS)
+                            .apply();
+                    Toast.makeText(this, R.string.msg_settings_reset, Toast.LENGTH_SHORT).show();
+                    recreate();
+                })
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .show();
+    }
+
+    private void confirmResetControls() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_reset_title)
+                .setMessage(R.string.dialog_reset_msg)
+                .setPositiveButton(R.string.hud_reset, (d, w) -> {
+                    prefs().edit()
+                            .remove(PREF_MOVE_FULL_TILT)
+                            .remove(PREF_MOVE_DEAD_ZONE)
+                            .remove(PREF_GYRO_AIM)
+                            .remove(PREF_GYRO_MODE)
+                            .remove(PREF_GYRO_YAW)
+                            .remove(PREF_GYRO_PITCH)
+                            .remove("hudLookSens")
+                            .remove("hudLookSensY")
+                            .remove("hudLookAccel")
+                            .remove("hudCrosshairSize")
+                            .apply();
+                    HudLayout fresh = new HudLayout();
+                    fresh.save(this);
+                    Toast.makeText(this, R.string.msg_settings_reset, Toast.LENGTH_SHORT).show();
+                    recreate();
+                })
+                .setNegativeButton(R.string.dialog_cancel, null)
+                .show();
     }
 
     private LinearLayout addSectionCard(LinearLayout parent, int titleRes, boolean expandedByDefault) {
@@ -587,6 +716,7 @@ public class MainActivity extends Activity {
 
         addPrefSwitch(card, R.string.label_small_weapons, R.string.desc_small_weapons, GraphicsConfig.PREF_SMALL_WEAPONS, true);
         addPrefSwitch(card, R.string.label_weapon_bob, R.string.desc_weapon_bob, GraphicsConfig.PREF_WEAPON_BOB, true);
+        addPrefSwitch(card, R.string.label_unlock_bosses, R.string.desc_unlock_bosses, GraphicsConfig.PREF_UNLOCK_BOSSES, false);
 
         // Optional custom crosshair overlay (Off by default)
         final HudLayout hud = HudLayout.load(this);
@@ -751,6 +881,21 @@ public class MainActivity extends Activity {
         });
         card.addView(menuTrackpadSwitch);
         label(card, getString(R.string.desc_menu_trackpad), 11, COLOR_MUTED, 0);
+
+        Switch cheatSwitch = new Switch(this);
+        cheatSwitch.setText(R.string.label_cheat_button);
+        cheatSwitch.setTextColor(COLOR_TEXT);
+        cheatSwitch.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        cheatSwitch.setChecked(hud.showCheatButton);
+        cheatSwitch.setPadding(0, dp(8), 0, dp(2));
+        cheatSwitch.setOnCheckedChangeListener((btn, checked) -> {
+            cancelCountdown(true);
+            HudLayout current = HudLayout.load(MainActivity.this);
+            current.showCheatButton = checked;
+            current.save(MainActivity.this);
+        });
+        card.addView(cheatSwitch);
+        label(card, getString(R.string.desc_cheat_button), 11, COLOR_MUTED, 0);
 
         Switch aimOnFireSwitch = new Switch(this);
         aimOnFireSwitch.setText(R.string.label_aim_on_fire);

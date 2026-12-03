@@ -343,9 +343,33 @@ public class GameActivity extends SDLActivity {
         private boolean seatBtnPressed = false;
         private int seatBtnPointerId = -1;
 
-        // Smart Menu Mode state (Trackpad + 2-finger scroll + compact floating menu bar)
-        private static final String[] MENU_BAR_LABELS = {"MOUSE", "CLICK", "▲", "▼", "KB", "ESC"};
+        // Optional In-Game Cheat / Command Popup (offline bot matches; off by default)
+        private static final String[][] CHEAT_ITEMS = {
+                {"GOD", "god"},
+                {"WEAPONS", "loaded"},
+                {"AMMO", "allammo"},
+                {"FLY", "fly"},
+                {"GHOST", "ghost"},
+                {"WALK", "walk"},
+                {"SLOMO", "slomo 0.5"},
+                {"NORMAL", "slomo 1"},
+                {"+2 BOTS", "addbots 2"},
+                {"NO BOTS", "killbots"}
+        };
+        private boolean cheatPanelOpen = false;
+        private boolean sendingCommand = false;
+        private final RectF cheatPanelBox = new RectF();
+        private final RectF cheatCloseRect = new RectF();
+        private final RectF[] cheatBtnRects = new RectF[CHEAT_ITEMS.length];
+        private int cheatBtnPressed = -1;
+        private String cmdBannerText = null;
+        private long cmdBannerUntilMs = 0L;
+
+        // Smart Menu Mode state (Trackpad + 2-finger scroll + collapsible floating menu bar)
+        private static final String[] MENU_BAR_LABELS = {"−", "MOUSE", "CLICK", "▲", "▼", "KB", "ESC"};
         private final RectF[] menuBarRects = new RectF[MENU_BAR_LABELS.length];
+        private final RectF menuExpandRect = new RectF();
+        private boolean menuBarCollapsed = false;
         private int menuBarPressed = -1;
         private boolean menuTrackpadMode = true;
         private boolean menuClickHeld = false;
@@ -395,6 +419,9 @@ public class GameActivity extends SDLActivity {
             }
             for (int i = 0; i < menuBarRects.length; i++) {
                 menuBarRects[i] = new RectF();
+            }
+            for (int i = 0; i < cheatBtnRects.length; i++) {
+                cheatBtnRects[i] = new RectF();
             }
         }
 
@@ -632,6 +659,134 @@ public class GameActivity extends SDLActivity {
             if (wheelOpen) {
                 drawWeaponWheel(canvas, density);
             }
+
+            // Draw optional in-game Cheat / Command popup if open
+            if (cheatPanelOpen) {
+                drawCheatPanel(canvas, density);
+            }
+
+            // Brief command feedback pill (1.4s)
+            if (cmdBannerText != null && SystemClock.uptimeMillis() < cmdBannerUntilMs) {
+                float bw = Math.min(200f * density, safeRect.width() * 0.45f);
+                float bh = 28f * density;
+                RectF pill = new RectF(safeRect.centerX() - bw * 0.5f, safeRect.top + 8f * density,
+                        safeRect.centerX() + bw * 0.5f, safeRect.top + 8f * density + bh);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(0xD8101824);
+                canvas.drawRoundRect(pill, 14f * density, 14f * density, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(1.5f);
+                paint.setColor(0xDDFFA726);
+                canvas.drawRoundRect(pill, 14f * density, 14f * density, paint);
+                textPaint.setColor(0xFFFFD180);
+                textPaint.setTextSize(bh * 0.45f);
+                Paint.FontMetrics fm = textPaint.getFontMetrics();
+                canvas.drawText(cmdBannerText, pill.centerX(), pill.centerY() - (fm.ascent + fm.descent) * 0.5f, textPaint);
+            }
+        }
+
+        private void drawCheatPanel(Canvas canvas, float density) {
+            int cols = 5;
+            int rows = 2;
+            float gap = 6f * density;
+            float pad = 10f * density;
+            float headerH = 26f * density;
+            float btnW = Math.min(76f * density, (safeRect.width() * 0.78f - pad * 2f - gap * (cols - 1)) / cols);
+            float btnH = Math.min(35f * density, safeRect.height() * 0.105f);
+            float panelW = pad * 2f + cols * btnW + (cols - 1) * gap;
+            float panelH = pad * 2f + headerH + gap + rows * btnH + (rows - 1) * gap;
+            float left = safeRect.centerX() - panelW * 0.5f;
+            float top = safeRect.top + 42f * density;
+            cheatPanelBox.set(left, top, left + panelW, top + panelH);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xE6101622);
+            canvas.drawRoundRect(cheatPanelBox, 12f * density, 12f * density, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(2f);
+            paint.setColor(0xDDFFA726);
+            canvas.drawRoundRect(cheatPanelBox, 12f * density, 12f * density, paint);
+
+            // Header bar with title and explicit Close (X) button
+            textPaint.setColor(0xFFFFD180);
+            textPaint.setTextSize(11f * density);
+            Paint.FontMetrics hfm = textPaint.getFontMetrics();
+            float hy = top + pad + headerH * 0.5f - (hfm.ascent + hfm.descent) * 0.5f;
+            canvas.drawText("COMMANDS (OFFLINE / BOTS)", cheatPanelBox.centerX(), hy, textPaint);
+
+            float closeSz = headerH;
+            cheatCloseRect.set(left + panelW - pad - closeSz, top + pad, left + panelW - pad, top + pad + closeSz);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0xCC2A3548);
+            canvas.drawRoundRect(cheatCloseRect, 6f * density, 6f * density, paint);
+            textPaint.setColor(0xFFEAF2FC);
+            textPaint.setTextSize(closeSz * 0.52f);
+            Paint.FontMetrics cfm = textPaint.getFontMetrics();
+            canvas.drawText("✕", cheatCloseRect.centerX(), cheatCloseRect.centerY() - (cfm.ascent + cfm.descent) * 0.5f, textPaint);
+
+            float gridTop = top + pad + headerH + gap;
+            float corner = 7f * density;
+            for (int i = 0; i < CHEAT_ITEMS.length; i++) {
+                int r = i / cols;
+                int c = i % cols;
+                float bx = left + pad + c * (btnW + gap);
+                float by = gridTop + r * (btnH + gap);
+                cheatBtnRects[i].set(bx, by, bx + btnW, by + btnH);
+                boolean pressed = (i == cheatBtnPressed);
+
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(pressed ? 0xEEFFA726 : 0xCC1E293B);
+                canvas.drawRoundRect(cheatBtnRects[i], corner, corner, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(1.5f);
+                paint.setColor(pressed ? 0xFFFFD180 : 0x884FC3F7);
+                canvas.drawRoundRect(cheatBtnRects[i], corner, corner, paint);
+
+                textPaint.setColor(pressed ? 0xFF0A1018 : 0xFFEAF2FC);
+                textPaint.setTextSize(btnH * 0.36f);
+                Paint.FontMetrics fm = textPaint.getFontMetrics();
+                canvas.drawText(CHEAT_ITEMS[i][0], cheatBtnRects[i].centerX(),
+                        cheatBtnRects[i].centerY() - (fm.ascent + fm.descent) * 0.5f, textPaint);
+            }
+        }
+
+        private void sendConsoleCommand(String cmd) {
+            if (sendingCommand) return;
+            sendingCommand = true;
+            cmdBannerText = "▸ " + cmd;
+            cmdBannerUntilMs = SystemClock.uptimeMillis() + 1400L;
+            invalidate();
+            // Opens UT2004 quick Type console (Tab), types command via SDL keycodes, presses Enter
+            long delay = 0L;
+            handler.postDelayed(() -> sendSdlKey(KeyEvent.KEYCODE_TAB, true), delay);
+            delay += 25L;
+            handler.postDelayed(() -> sendSdlKey(KeyEvent.KEYCODE_TAB, false), delay);
+            delay += 45L;
+
+            String lower = cmd.toLowerCase(Locale.US);
+            for (int i = 0; i < lower.length(); i++) {
+                final int kc = charToKeyCode(lower.charAt(i));
+                if (kc == KeyEvent.KEYCODE_UNKNOWN) continue;
+                final long dDown = delay;
+                final long dUp = delay + 10L;
+                handler.postDelayed(() -> sendSdlKey(kc, true), dDown);
+                handler.postDelayed(() -> sendSdlKey(kc, false), dUp);
+                delay += 18L;
+            }
+            final long enterDown = delay + 10L;
+            final long enterUp = enterDown + 25L;
+            handler.postDelayed(() -> sendSdlKey(KeyEvent.KEYCODE_ENTER, true), enterDown);
+            handler.postDelayed(() -> sendSdlKey(KeyEvent.KEYCODE_ENTER, false), enterUp);
+            handler.postDelayed(() -> sendingCommand = false, enterUp + 30L);
+        }
+
+        private static int charToKeyCode(char ch) {
+            if (ch >= 'a' && ch <= 'z') return KeyEvent.KEYCODE_A + (ch - 'a');
+            if (ch >= '0' && ch <= '9') return KeyEvent.KEYCODE_0 + (ch - '0');
+            if (ch == ' ') return KeyEvent.KEYCODE_SPACE;
+            if (ch == '.') return KeyEvent.KEYCODE_PERIOD;
+            if (ch == '-') return KeyEvent.KEYCODE_MINUS;
+            return KeyEvent.KEYCODE_UNKNOWN;
         }
 
         private void drawCrosshair(Canvas canvas, float density) {
@@ -892,43 +1047,61 @@ public class GameActivity extends SDLActivity {
         }
 
         private void updateMenuBarRects(float density) {
+            float btnH = Math.min(30f * density, safeRect.height() * 0.085f);
+            menuExpandRect.set(safeRect.left + 4f * density, safeRect.top + 2f * density,
+                    safeRect.left + 4f * density + 36f * density, safeRect.top + 2f * density + btnH);
             int count = MENU_BAR_LABELS.length;
-            float gap = 6f * density;
-            float btnH = Math.min(34f * density, safeRect.height() * 0.095f);
-            float btnW = Math.min(62f * density, (safeRect.width() * 0.68f - gap * (count - 1)) / count);
-            float totalW = count * btnW + (count - 1) * gap;
-            float startX = safeRect.centerX() - totalW * 0.5f;
+            float gap = 5f * density;
+            float collapseW = 30f * density;
+            float btnW = Math.min(56f * density, (safeRect.width() * 0.68f - collapseW - gap * (count - 1)) / (count - 1));
+            float totalW = collapseW + (count - 1) * btnW + (count - 1) * gap;
+            float curX = safeRect.centerX() - totalW * 0.5f;
             float top = safeRect.top + 2f * density;
             for (int i = 0; i < count; i++) {
-                float left = startX + i * (btnW + gap);
-                menuBarRects[i].set(left, top, left + btnW, top + btnH);
+                float w = (i == 0) ? collapseW : btnW;
+                menuBarRects[i].set(curX, top, curX + w, top + btnH);
+                curX += w + gap;
             }
         }
 
         private void drawMenuOverlay(Canvas canvas) {
             float density = getResources().getDisplayMetrics().density;
             updateMenuBarRects(density);
-            float corner = 8f * density;
+            float corner = 7f * density;
 
-            for (int i = 0; i < MENU_BAR_LABELS.length; i++) {
-                RectF r = menuBarRects[i];
-                boolean isPressed = (i == menuBarPressed);
-                boolean isModeActive = (i == 0 && menuTrackpadMode);
-                String label = (i == 0) ? (menuTrackpadMode ? "MOUSE" : "TOUCH") : MENU_BAR_LABELS[i];
-
+            if (menuBarCollapsed) {
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(isPressed ? 0xDD4FC3F7 : (isModeActive ? 0xCC1E3A54 : 0xB8141C28));
-                canvas.drawRoundRect(r, corner, corner, paint);
-
+                paint.setColor(0xB8141C28);
+                canvas.drawRoundRect(menuExpandRect, corner, corner, paint);
                 paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(Math.max(1.5f, 1.5f * density));
-                paint.setColor(isModeActive || isPressed ? 0xEE4FC3F7 : 0x88B8C8DC);
-                canvas.drawRoundRect(r, corner, corner, paint);
-
-                textPaint.setColor(isPressed ? 0xFF0A1018 : 0xFFEAF2FC);
-                textPaint.setTextSize(r.height() * 0.42f);
+                paint.setStrokeWidth(Math.max(1.5f, 1.4f * density));
+                paint.setColor(0xCC4FC3F7);
+                canvas.drawRoundRect(menuExpandRect, corner, corner, paint);
+                textPaint.setColor(0xFFEAF2FC);
+                textPaint.setTextSize(menuExpandRect.height() * 0.48f);
                 Paint.FontMetrics fm = textPaint.getFontMetrics();
-                canvas.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) * 0.5f, textPaint);
+                canvas.drawText("☰", menuExpandRect.centerX(), menuExpandRect.centerY() - (fm.ascent + fm.descent) * 0.5f, textPaint);
+            } else {
+                for (int i = 0; i < MENU_BAR_LABELS.length; i++) {
+                    RectF r = menuBarRects[i];
+                    boolean isPressed = (i == menuBarPressed);
+                    boolean isModeActive = (i == 1 && menuTrackpadMode);
+                    String label = (i == 1) ? (menuTrackpadMode ? "MOUSE" : "TOUCH") : MENU_BAR_LABELS[i];
+
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(isPressed ? 0xDD4FC3F7 : (isModeActive ? 0xC41E3A54 : 0xAC141C28));
+                    canvas.drawRoundRect(r, corner, corner, paint);
+
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setStrokeWidth(Math.max(1.5f, 1.4f * density));
+                    paint.setColor(isModeActive || isPressed ? 0xEE4FC3F7 : 0x77B8C8DC);
+                    canvas.drawRoundRect(r, corner, corner, paint);
+
+                    textPaint.setColor(isPressed ? 0xFF0A1018 : 0xFFEAF2FC);
+                    textPaint.setTextSize(r.height() * 0.42f);
+                    Paint.FontMetrics fm = textPaint.getFontMetrics();
+                    canvas.drawText(label, r.centerX(), r.centerY() - (fm.ascent + fm.descent) * 0.5f, textPaint);
+                }
             }
 
             // Crisp visual pointer helper when using virtual trackpad mode
@@ -986,30 +1159,33 @@ public class GameActivity extends SDLActivity {
 
         private void handleMenuBarAction(int idx) {
             switch (idx) {
-                case 0: // Toggle Trackpad / Direct Touch
+                case 0: // Collapse menu bar
+                    menuBarCollapsed = true;
+                    break;
+                case 1: // Toggle Trackpad / Direct Touch
                     menuTrackpadMode = !menuTrackpadMode;
                     if (menuTrackpadMode) {
                         ensureCursorInit();
                         SDLActivity.onNativeMouse(0, MotionEvent.ACTION_HOVER_MOVE, cursorX, cursorY, false);
                     }
                     break;
-                case 1: // Left click at current cursor
+                case 2: // Left click at current cursor
                     sendMouseClick(MotionEvent.BUTTON_PRIMARY);
                     break;
-                case 2: // Scroll Up
+                case 3: // Scroll Up
                     sendMouseScroll(2.0f);
                     break;
-                case 3: // Scroll Down
+                case 4: // Scroll Down
                     sendMouseScroll(-2.0f);
                     break;
-                case 4: // Soft keyboard
+                case 5: // Soft keyboard
                     try {
                         SDLActivity.showTextInput(0, 0, 100, 40);
                     } catch (Throwable th) {
                         Log.w(TAG, "showTextInput failed", th);
                     }
                     break;
-                case 5: // ESC
+                case 6: // ESC
                     sendEscapeTap();
                     break;
                 default:
@@ -1025,52 +1201,60 @@ public class GameActivity extends SDLActivity {
             int pointerId = (index >= 0 && index < event.getPointerCount()) ? event.getPointerId(index) : -1;
             long now = SystemClock.uptimeMillis();
 
-            // 1. Check floating menu bar (supports holding CLICK while dragging with a second finger!)
-            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
-                float px = event.getX(index);
-                float py = event.getY(index);
-                int hit = hitMenuBar(px, py);
-                if (hit == 1 && !menuClickHeld) {
-                    // Hold left mouse button down for slider/scrollbar dragging
-                    menuClickHeld = true;
-                    menuClickPointerId = pointerId;
-                    menuBarPressed = 1;
-                    ensureCursorInit();
+            // 0. If menu bar is collapsed, check expand button in top-left corner
+            if (menuBarCollapsed) {
+                if (action == MotionEvent.ACTION_DOWN && menuExpandRect.contains(event.getX(0), event.getY(0))) {
+                    menuBarCollapsed = false;
+                    invalidate();
+                    return true;
+                }
+            } else {
+                // 1. Check floating menu bar (index 2 is CLICK for hold-and-drag)
+                if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+                    float px = event.getX(index);
+                    float py = event.getY(index);
+                    int hit = hitMenuBar(px, py);
+                    if (hit == 2 && !menuClickHeld) {
+                        menuClickHeld = true;
+                        menuClickPointerId = pointerId;
+                        menuBarPressed = 2;
+                        ensureCursorInit();
+                        try {
+                            SDLActivity.onNativeMouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_DOWN, cursorX, cursorY, false);
+                        } catch (Throwable ignored) {}
+                        invalidate();
+                        return true;
+                    }
+                    if (action == MotionEvent.ACTION_DOWN && hit >= 0) {
+                        menuBarPressed = hit;
+                        invalidate();
+                        return true;
+                    }
+                }
+
+                if (menuClickHeld && pointerId == menuClickPointerId
+                        && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_CANCEL)) {
+                    menuClickHeld = false;
+                    menuClickPointerId = -1;
+                    if (menuBarPressed == 2) menuBarPressed = -1;
                     try {
-                        SDLActivity.onNativeMouse(MotionEvent.BUTTON_PRIMARY, MotionEvent.ACTION_DOWN, cursorX, cursorY, false);
+                        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, cursorX, cursorY, false);
                     } catch (Throwable ignored) {}
                     invalidate();
                     return true;
                 }
-                if (action == MotionEvent.ACTION_DOWN && hit >= 0) {
-                    menuBarPressed = hit;
-                    invalidate();
+
+                if (menuBarPressed >= 0 && menuBarPressed != 2) {
+                    if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                        int btn = menuBarPressed;
+                        menuBarPressed = -1;
+                        if (action == MotionEvent.ACTION_UP && hitMenuBar(event.getX(index), event.getY(index)) == btn) {
+                            handleMenuBarAction(btn);
+                        }
+                        invalidate();
+                    }
                     return true;
                 }
-            }
-
-            if (menuClickHeld && pointerId == menuClickPointerId
-                    && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_CANCEL)) {
-                menuClickHeld = false;
-                menuClickPointerId = -1;
-                if (menuBarPressed == 1) menuBarPressed = -1;
-                try {
-                    SDLActivity.onNativeMouse(0, MotionEvent.ACTION_UP, cursorX, cursorY, false);
-                } catch (Throwable ignored) {}
-                invalidate();
-                return true;
-            }
-
-            if (menuBarPressed >= 0 && menuBarPressed != 1) {
-                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                    int btn = menuBarPressed;
-                    menuBarPressed = -1;
-                    if (action == MotionEvent.ACTION_UP && hitMenuBar(event.getX(index), event.getY(index)) == btn) {
-                        handleMenuBarAction(btn);
-                    }
-                    invalidate();
-                }
-                return true;
             }
 
             // 2. Two-finger scroll & right-click (when CLICK is not being held)
@@ -1181,9 +1365,43 @@ public class GameActivity extends SDLActivity {
             int action = event.getActionMasked();
             refreshMenuState(action == MotionEvent.ACTION_DOWN);
             if (menuVisible) {
+                cheatPanelOpen = false;
+                cheatBtnPressed = -1;
                 releaseAll();
                 pointers.clear();
                 return handleMenuTouch(event);
+            }
+            if (cheatPanelOpen) {
+                if (action == MotionEvent.ACTION_DOWN) {
+                    float px = event.getX(0);
+                    float py = event.getY(0);
+                    int hit = -1;
+                    for (int i = 0; i < cheatBtnRects.length; i++) {
+                        if (cheatBtnRects[i].contains(px, py)) {
+                            hit = i;
+                            break;
+                        }
+                    }
+                    if (cheatCloseRect.contains(px, py) || !cheatPanelBox.contains(px, py)) {
+                        cheatPanelOpen = false;
+                        cheatBtnPressed = -1;
+                    } else if (hit >= 0) {
+                        cheatBtnPressed = hit;
+                    }
+                    invalidate();
+                    return true;
+                }
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    int btn = cheatBtnPressed;
+                    cheatBtnPressed = -1;
+                    if (action == MotionEvent.ACTION_UP && btn >= 0 && btn < CHEAT_ITEMS.length) {
+                        cheatPanelOpen = false;
+                        sendConsoleCommand(CHEAT_ITEMS[btn][1]);
+                    }
+                    invalidate();
+                    return true;
+                }
+                return true;
             }
             int index = event.getActionIndex();
             int pointerId = (index < 0 || index >= event.getPointerCount()) ? -1 : event.getPointerId(index);
@@ -1486,6 +1704,16 @@ public class GameActivity extends SDLActivity {
                     if (keyCam != down) {
                         keyCam = down;
                         sendSdlKey(KeyEvent.KEYCODE_F4, down);
+                    }
+                    break;
+                case CHEATS:
+                    if (down && !wasPressed) {
+                        cheatPanelOpen = !cheatPanelOpen;
+                        cheatBtnPressed = -1;
+                        if (cheatPanelOpen) {
+                            releaseAll();
+                            pointers.clear();
+                        }
                     }
                     break;
                 default:
