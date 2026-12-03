@@ -185,6 +185,10 @@
     <string name="hint_extra_args">ej. -nosound o DM-Rankin</string>
 
     <string name="section_touch">Controles Táctiles y HUD</string>
+    <string name="label_move_style">Estilo de control de movimiento</string>
+    <string name="move_style_fixed_joy">Joystick Táctil Fijo (clásico móvil — visible y movible)</string>
+    <string name="move_style_float_joy">Joystick Táctil Flotante (suave 46 dp donde toques)</string>
+    <string name="move_style_float_fast">Stick Flotante Rápido (original UT2004, strafe corto)</string>
     <string name="btn_edit_hud">Personalizar controles táctiles…</string>
     <string name="label_hud_preset">Distribución de controles</string>
     <string name="hud_preset_2thumb">2 Pulgares (clásico + Aim-on-Fire)</string>

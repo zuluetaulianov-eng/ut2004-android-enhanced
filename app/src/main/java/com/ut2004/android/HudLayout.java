@@ -30,6 +30,10 @@ final class HudLayout {
     static final int CROSSHAIR_CROSS_DOT = 3;
     static final int CROSSHAIR_CIRCLE = 4;
 
+    static final int MOVE_STYLE_FLOATING_FAST = 0;
+    static final int MOVE_STYLE_FIXED_JOYSTICK = 1;
+    static final int MOVE_STYLE_FLOATING_JOYSTICK = 2;
+
     enum ButtonId {
         MENU("MENU", "touch_overlay/menu.png", 0.05f, 0.08f, 0.70f, false, false),
         NEXT("WPN", "touch_overlay/next-weapon.png", 0.93f, 0.22f, 0.90f, false, false),
@@ -93,6 +97,9 @@ final class HudLayout {
     int crosshairStyle = CROSSHAIR_OFF;
     int crosshairColor = 0xFF00E676;
     float crosshairSize = 1.0f;
+    int moveStyle = MOVE_STYLE_FIXED_JOYSTICK;
+    float joyX = 0.14f;
+    float joyY = 0.76f;
 
     HudLayout() {
         applyPreset(PRESET_2_THUMB);
@@ -107,6 +114,8 @@ final class HudLayout {
         scale = 1.0f;
         opacity = 0.55f;
         showExtraButtons = true;
+        joyX = 0.14f;
+        joyY = 0.76f;
 
         if (PRESET_3_FINGER.equals(presetName)) {
             showLeftFire = true;
@@ -189,6 +198,30 @@ final class HudLayout {
         positions.put(id, new ButtonPos(nx, ny));
     }
 
+    float joystickRadius(RectF safeRect, float density) {
+        float safeH = Math.max(200f, safeRect.height());
+        float dpBase = 48.0f * density;
+        return clamp(dpBase, safeH * 0.125f, safeH * 0.21f) * scale;
+    }
+
+    float joyCenterX(RectF safeRect, float density) {
+        float r = joystickRadius(safeRect, density);
+        float raw = safeRect.left + joyX * safeRect.width();
+        return clamp(raw, safeRect.left + r + 6f, safeRect.left + safeRect.width() * 0.48f - r);
+    }
+
+    float joyCenterY(RectF safeRect, float density) {
+        float r = joystickRadius(safeRect, density);
+        float raw = safeRect.top + joyY * safeRect.height();
+        return clamp(raw, safeRect.top + r + 6f, safeRect.bottom - r - 6f);
+    }
+
+    void setJoyCenter(float x, float y, RectF safeRect) {
+        if (safeRect.width() <= 0 || safeRect.height() <= 0) return;
+        joyX = clamp((x - safeRect.left) / safeRect.width(), 0.04f, 0.45f);
+        joyY = clamp((y - safeRect.top) / safeRect.height(), 0.15f, 0.92f);
+    }
+
     static HudLayout load(Context context) {
         HudLayout layout = new HudLayout();
         File file = new File(context.getFilesDir(), FILE_NAME);
@@ -215,6 +248,9 @@ final class HudLayout {
             layout.crosshairStyle = parseInt(props.getProperty("crosshairStyle"), CROSSHAIR_OFF);
             layout.crosshairColor = parseInt(props.getProperty("crosshairColor"), 0xFF00E676);
             layout.crosshairSize = clamp(parseFloat(props.getProperty("crosshairSize"), 1.0f), 0.5f, 2.0f);
+            layout.moveStyle = parseInt(props.getProperty("moveStyle"), MOVE_STYLE_FIXED_JOYSTICK);
+            layout.joyX = clamp(parseFloat(props.getProperty("joyX"), 0.14f), 0.04f, 0.45f);
+            layout.joyY = clamp(parseFloat(props.getProperty("joyY"), 0.76f), 0.15f, 0.92f);
             for (ButtonId id : ButtonId.values()) {
                 ButtonPos def = layout.positions.get(id);
                 float defX = def != null ? def.nx : id.defX;
@@ -247,6 +283,9 @@ final class HudLayout {
         props.setProperty("crosshairStyle", Integer.toString(crosshairStyle));
         props.setProperty("crosshairColor", Integer.toString(crosshairColor));
         props.setProperty("crosshairSize", String.format(Locale.US, "%.2f", crosshairSize));
+        props.setProperty("moveStyle", Integer.toString(moveStyle));
+        props.setProperty("joyX", String.format(Locale.US, "%.4f", joyX));
+        props.setProperty("joyY", String.format(Locale.US, "%.4f", joyY));
         for (ButtonId id : ButtonId.values()) {
             ButtonPos p = positions.get(id);
             if (p != null) {

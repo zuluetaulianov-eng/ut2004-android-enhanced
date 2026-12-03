@@ -245,7 +245,7 @@ public class MainActivity extends Activity {
         hero.addView(accentLine, lineLp);
 
         TextView subtitle = new TextView(this);
-        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.5.0");
+        subtitle.setText(getString(R.string.launcher_subtitle) + "  •  v1.5.1");
         subtitle.setTextColor(COLOR_MUTED);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         subtitle.setGravity(Gravity.CENTER);
@@ -861,7 +861,42 @@ public class MainActivity extends Activity {
     private void buildTouchSection(LinearLayout card) {
         final HudLayout hud = HudLayout.load(this);
 
-        label(card, getString(R.string.label_hud_preset), 13, COLOR_LABEL, 2);
+        label(card, getString(R.string.label_move_style), 13, COLOR_LABEL, 2);
+        int[] moveStyles = {
+                HudLayout.MOVE_STYLE_FIXED_JOYSTICK,
+                HudLayout.MOVE_STYLE_FLOATING_JOYSTICK,
+                HudLayout.MOVE_STYLE_FLOATING_FAST
+        };
+        int[] moveLabels = {
+                R.string.move_style_fixed_joy,
+                R.string.move_style_float_joy,
+                R.string.move_style_float_fast
+        };
+        RadioGroup moveGroup = new RadioGroup(this);
+        int mChecked = -1;
+        for (int i = 0; i < moveStyles.length; i++) {
+            RadioButton rb = new RadioButton(this);
+            rb.setId(View.generateViewId());
+            rb.setText(moveLabels[i]);
+            rb.setTextColor(COLOR_TEXT);
+            rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            rb.setTag(moveStyles[i]);
+            moveGroup.addView(rb);
+            if (moveStyles[i] == hud.moveStyle) mChecked = rb.getId();
+        }
+        if (mChecked != -1) moveGroup.check(mChecked);
+        moveGroup.setOnCheckedChangeListener((group, id) -> {
+            cancelCountdown(true);
+            View v = group.findViewById(id);
+            if (v != null) {
+                HudLayout cur = HudLayout.load(MainActivity.this);
+                cur.moveStyle = (Integer) v.getTag();
+                cur.save(MainActivity.this);
+            }
+        });
+        card.addView(moveGroup);
+
+        label(card, getString(R.string.label_hud_preset), 13, COLOR_LABEL, 10);
         String[][] hudPresets = {
                 {HudLayout.PRESET_2_THUMB, getString(R.string.hud_preset_2thumb)},
                 {HudLayout.PRESET_3_FINGER, getString(R.string.hud_preset_3finger)},

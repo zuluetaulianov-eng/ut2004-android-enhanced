@@ -185,6 +185,10 @@
     <string name="hint_extra_args">e.g. -nosound or DM-Rankin</string>
 
     <string name="section_touch">Touch Controls &amp; HUD</string>
+    <string name="label_move_style">Movement control style</string>
+    <string name="move_style_fixed_joy">Fixed Touch Joystick (classic mobile — visible &amp; movable)</string>
+    <string name="move_style_float_joy">Floating Touch Joystick (smooth 46 dp where you touch)</string>
+    <string name="move_style_float_fast">Fast Floating Stick (original UT2004 short-throw strafe)</string>
     <string name="btn_edit_hud">Customize touch HUD layout…</string>
     <string name="label_hud_preset">Control layout preset</string>
     <string name="hud_preset_2thumb">2 Thumbs (classic + Aim-on-Fire)</string>

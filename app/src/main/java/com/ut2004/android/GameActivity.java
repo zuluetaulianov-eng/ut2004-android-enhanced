@@ -546,34 +546,56 @@ public class GameActivity extends SDLActivity {
             int strokeAlpha = Math.round(hud.opacity * 205);
             int contentAlpha = Math.round(hud.opacity * 225);
 
-            // Virtual move stick visual indicator (tactical sci-fi reticle; amber wide steering ring in Vehicle Mode)
-            if (stickActive) {
-                float ringR = vehicleMode
-                        ? Math.max(48f, 44f * density)
-                        : Math.max(36f, moveFullTiltDp * density * 1.6f);
+            // Virtual move stick / Fixed Touch Joystick visual indicator
+            boolean fixedJoy = (hud.moveStyle == HudLayout.MOVE_STYLE_FIXED_JOYSTICK);
+            if (fixedJoy || stickActive) {
+                float baseX = fixedJoy ? hud.joyCenterX(safeRect, density) : leftBaseX;
+                float baseY = fixedJoy ? hud.joyCenterY(safeRect, density) : leftBaseY;
+                float ringR;
+                if (fixedJoy) {
+                    ringR = hud.joystickRadius(safeRect, density);
+                } else if (vehicleMode || hud.moveStyle == HudLayout.MOVE_STYLE_FLOATING_JOYSTICK) {
+                    ringR = Math.max(46f, 46f * density);
+                } else {
+                    ringR = Math.max(36f, moveFullTiltDp * density * 1.6f);
+                }
+                float thumbX = stickActive ? stickThumbX : baseX;
+                float thumbY = stickActive ? stickThumbY : baseY;
+
                 int ringRCol = vehicleMode ? 255 : 77;
                 int ringGCol = vehicleMode ? 167 : 208;
                 int ringBCol = vehicleMode ? 38 : 225;
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setStrokeWidth(vehicleMode ? 3.2f : 2.5f);
-                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.65f), ringRCol, ringGCol, ringBCol));
-                canvas.drawCircle(leftBaseX, leftBaseY, ringR, paint);
-                paint.setStrokeWidth(1.5f);
-                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.30f), 220, 235, 255));
-                canvas.drawCircle(leftBaseX, leftBaseY, ringR * 0.55f, paint);
-                if (vehicleMode) {
-                    // Steering axis guide lines
-                    canvas.drawLine(leftBaseX - ringR, leftBaseY, leftBaseX + ringR, leftBaseY, paint);
-                    canvas.drawLine(leftBaseX, leftBaseY - ringR, leftBaseX, leftBaseY + ringR, paint);
+                float activeBoost = stickActive ? 1.0f : 0.72f;
+
+                // Subtle dark base disc for Fixed Touch Joystick
+                if (fixedJoy) {
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(Color.argb(Math.round(fillAlpha * 0.85f), 14, 20, 30));
+                    canvas.drawCircle(baseX, baseY, ringR, paint);
                 }
 
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth((vehicleMode || fixedJoy) ? 2.8f : 2.5f);
+                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.70f * activeBoost), ringRCol, ringGCol, ringBCol));
+                canvas.drawCircle(baseX, baseY, ringR, paint);
+                paint.setStrokeWidth(1.4f);
+                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.28f * activeBoost), 220, 235, 255));
+                canvas.drawCircle(baseX, baseY, ringR * 0.55f, paint);
+
+                if (vehicleMode || fixedJoy) {
+                    canvas.drawLine(baseX - ringR * 0.88f, baseY, baseX + ringR * 0.88f, baseY, paint);
+                    canvas.drawLine(baseX, baseY - ringR * 0.88f, baseX, baseY + ringR * 0.88f, paint);
+                }
+
+                // Joystick thumb knob
+                float knobR = ringR * 0.36f;
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.72f), ringRCol, ringGCol, ringBCol));
-                canvas.drawCircle(stickThumbX, stickThumbY, ringR * 0.32f, paint);
+                paint.setColor(Color.argb(Math.round(strokeAlpha * (stickActive ? 0.78f : 0.45f)), ringRCol, ringGCol, ringBCol));
+                canvas.drawCircle(thumbX, thumbY, knobR, paint);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(2f);
-                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.85f), 255, 255, 255));
-                canvas.drawCircle(stickThumbX, stickThumbY, ringR * 0.32f, paint);
+                paint.setColor(Color.argb(Math.round(strokeAlpha * (stickActive ? 0.90f : 0.65f)), 255, 255, 255));
+                canvas.drawCircle(thumbX, thumbY, knobR, paint);
             }
 
             // Draw HUD buttons with tactical sci-fi double-ring and functional color accents
@@ -970,14 +992,26 @@ public class GameActivity extends SDLActivity {
         private void moveStick(float x, float y, boolean down) {
             stickActive = down;
             float density = getResources().getDisplayMetrics().density;
-            float fullPx = vehicleMode ? (44.0f * density) : (moveFullTiltDp * density);
-            float deadPx = vehicleMode ? (4.0f * density) : (moveDeadZoneDp * density);
+            boolean fixedJoy = (hud.moveStyle == HudLayout.MOVE_STYLE_FIXED_JOYSTICK);
+            boolean smoothJoy = fixedJoy || (hud.moveStyle == HudLayout.MOVE_STYLE_FLOATING_JOYSTICK);
+            float fullPx;
+            float deadPx;
+            if (fixedJoy) {
+                fullPx = hud.joystickRadius(safeRect, density);
+                deadPx = Math.max(4.0f * density, fullPx * 0.10f);
+            } else if (smoothJoy || vehicleMode) {
+                fullPx = 46.0f * density;
+                deadPx = 4.5f * density;
+            } else {
+                fullPx = moveFullTiltDp * density;
+                deadPx = moveDeadZoneDp * density;
+            }
             float dx = x - leftBaseX;
             float dy = y - leftBaseY;
             float dist = (float) Math.hypot(dx, dy);
             if (dist > fullPx) {
-                if (vehicleMode) {
-                    // Fixed base in Vehicle Mode: clamp thumb inside ring without drifting the center
+                if (smoothJoy || vehicleMode) {
+                    // Fixed base while dragging: clamp thumb inside ring without drifting the center
                     float scale = fullPx / dist;
                     dx *= scale;
                     dy *= scale;
@@ -1465,8 +1499,14 @@ public class GameActivity extends SDLActivity {
                 }
                 pointers.put(pointerId, state);
                 if (state.role == TouchRole.LEFT_STICK) {
-                    leftBaseX = px;
-                    leftBaseY = py;
+                    if (hud.moveStyle == HudLayout.MOVE_STYLE_FIXED_JOYSTICK) {
+                        float density = getResources().getDisplayMetrics().density;
+                        leftBaseX = hud.joyCenterX(safeRect, density);
+                        leftBaseY = hud.joyCenterY(safeRect, density);
+                    } else {
+                        leftBaseX = px;
+                        leftBaseY = py;
+                    }
                     stickThumbX = px;
                     stickThumbY = py;
                 }

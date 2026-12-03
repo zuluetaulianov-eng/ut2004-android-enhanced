@@ -223,6 +223,7 @@ public class HudEditorActivity extends Activity {
         private final RectF safeRect = new RectF();
         private int insetLeft, insetTop, insetRight, insetBottom;
         private HudLayout.ButtonId dragging = null;
+        private boolean draggingJoystick = false;
 
         EditorCanvasView(Context context, HudLayout layout) {
             super(context);
@@ -320,6 +321,27 @@ public class HudEditorActivity extends Activity {
             int strokeAlpha = Math.round(layout.opacity * 220);
             int contentAlpha = Math.round(layout.opacity * 230);
 
+            // Draw Fixed Touch Joystick in editor if Fixed Joystick mode is active
+            if (layout.moveStyle == HudLayout.MOVE_STYLE_FIXED_JOYSTICK) {
+                float jx = layout.joyCenterX(safeRect, density);
+                float jy = layout.joyCenterY(safeRect, density);
+                float jr = layout.joystickRadius(safeRect, density);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(draggingJoystick ? Color.argb(140, 77, 208, 225) : Color.argb(fillAlpha, 14, 20, 30));
+                canvas.drawCircle(jx, jy, jr, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(draggingJoystick ? 5f : 2.8f);
+                paint.setColor(draggingJoystick ? 0xFF4DD0E1 : Color.argb(strokeAlpha, 77, 208, 225));
+                canvas.drawCircle(jx, jy, jr, paint);
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.argb(Math.round(strokeAlpha * 0.55f), 77, 208, 225));
+                canvas.drawCircle(jx, jy, jr * 0.36f, paint);
+                textPaint.setColor(0xFFEAF2FC);
+                textPaint.setTextSize(jr * 0.24f);
+                Paint.FontMetrics jfm = textPaint.getFontMetrics();
+                canvas.drawText("JOY", jx, jy - (jfm.ascent + jfm.descent) * 0.5f, textPaint);
+            }
+
             for (HudLayout.ButtonId id : HudLayout.ButtonId.values()) {
                 if (!layout.isVisible(id)) continue;
                 float cx = layout.centerX(safeRect, density, id);
@@ -389,9 +411,24 @@ public class HudEditorActivity extends Activity {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     dragging = hitButton(x, y, density);
+                    if (dragging == null && layout.moveStyle == HudLayout.MOVE_STYLE_FIXED_JOYSTICK) {
+                        float jx = layout.joyCenterX(safeRect, density);
+                        float jy = layout.joyCenterY(safeRect, density);
+                        float jr = layout.joystickRadius(safeRect, density) * 1.15f;
+                        float dx = x - jx;
+                        float dy = y - jy;
+                        if (dx * dx + dy * dy <= jr * jr) {
+                            draggingJoystick = true;
+                        }
+                    }
                     invalidate();
-                    return dragging != null;
+                    return dragging != null || draggingJoystick;
                 case MotionEvent.ACTION_MOVE:
+                    if (draggingJoystick) {
+                        layout.setJoyCenter(x, y, safeRect);
+                        invalidate();
+                        return true;
+                    }
                     if (dragging != null) {
                         layout.setCenter(dragging, x, y, safeRect);
                         invalidate();
@@ -401,6 +438,7 @@ public class HudEditorActivity extends Activity {
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
                     dragging = null;
+                    draggingJoystick = false;
                     invalidate();
                     return true;
             }
