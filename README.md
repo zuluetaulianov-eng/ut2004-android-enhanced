@@ -50,8 +50,11 @@ Este proyecto nace como una **reconstrucción limpia en Gradle** y mejora integr
 ## Instalación y Uso / Installation
 
 1. Instala la APK más reciente desde la sección **Releases**.
-2. Necesitas tu propia **copia legal de Unreal Tournament 2004 de PC** (la app no incluye archivos del juego).
-3. Copia la carpeta `UT2004` (que contenga `System/Core.u`, `Maps/`, `Textures/`, etc.) a tu teléfono.
+2. Necesitas los archivos de **Unreal Tournament 2004 de PC** (esta app no incluye archivos del juego).
+   * **¿No tienes tu copia a mano?** Epic Games autorizó oficialmente a la comunidad de preservación **OldUnreal** a mantener y distribuir gratuitamente los instaladores completos y parches de UT2004:
+     * Instaladores oficiales en OldUnreal: https://www.oldunreal.com/downloads/ut2004/full-game-installers/
+     * Parches y repositorio de OldUnreal: https://github.com/OldUnreal/UT2004Patches
+3. Extrae/instala UT2004 en PC y copia la carpeta `UT2004` (que contenga `System/Core.u`, `Maps/`, `Textures/`, `Sounds/`, etc.) a tu teléfono.
 4. Abre el launcher, selecciona la carpeta `UT2004` y opcionalmente cópiala a **memoria interna** para cargas mucho más rápidas.
 5. *(Al actualizar entre versiones de este proyecto, puedes instalar la nueva APK directamente encima sin desinstalar ni perder datos).*
 
